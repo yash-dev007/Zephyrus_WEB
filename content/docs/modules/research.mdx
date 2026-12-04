@@ -13,6 +13,53 @@ Plan -> Think -> Search -> Extract -> Synthesize -> Decide -> Report
 
 The pipeline, including planning, extraction, synthesis, stopping decisions, citation checks, persistence, visual reports, and cancellation, is implemented and covered by automated tests.
 
+## Walkthrough: run your first investigation
+
+Suppose you want to compare two databases for a real-time analytics workload.
+
+1. Open **Deep Research** from the navigation rail or the sidebar. The panel opens as a modal.
+2. Enter the question in the query box:
+
+   ```text
+   Compare ClickHouse and DuckDB for real-time analytical workloads in 2026
+   ```
+
+3. Leave **Rounds** on **Auto** for a first run, or pick a fixed cap such as **6**.
+4. Choose a **Format**. **Compare** adds comparison-oriented structure to the final report. **Auto** lets the classifier decide.
+5. Pick a **Time budget**. **Standard (5 minutes)** is a good default; **Deep (15 minutes)** allows more rounds and more sources.
+6. Leave **Search provider** on the system default unless you know a provider works better for your topic.
+7. Select **Start**. The job is registered server-side and returns a session id immediately.
+8. Watch the progress area. It shows the current phase, round, query count, source count, and the synapse graph. You can close the panel; the job keeps running.
+9. When the run finishes, open **Visual Report** for the standalone HTML report with a hero image, metrics bar, and source drawer.
+10. Use **Discuss in Chat** to start a chat seeded with the report, or **Continue Investigation** to run a follow-up that reuses the prior findings and skips pages already visited.
+11. Use **Copy Markdown** to take the report elsewhere, or **Delete** to remove it.
+
+A finished report is also listed in the **Library**, where you can search, filter, sort, archive, and delete saved reports.
+
+| Control | What it changes |
+| --- | --- |
+| Query | The investigation question. Be specific about the comparison, time range, or decision. |
+| Rounds | Auto (up to 20) or a fixed cap from 1 to 20. |
+| Format | Auto, Product, Compare, How-to, Landscape, or Fact-check. |
+| Time budget | Quick (2 minutes), Standard (5 minutes), Deep (15 minutes), or a custom value from 1 to 30 minutes. |
+| Search provider | System default, SearXNG, DuckDuckGo, Tavily, Brave, Google, or Serper. |
+| Model and endpoint | An override for the research backend. |
+| Batch queue | Run multiple queries in parallel or one after another. |
+
+<Callout title="What to expect" type="info">
+  A single lookup is faster with a normal web search. Deep Research is for questions
+  that need comparison, cross-source verification, or synthesis. A standard run makes
+  several model calls per round, so the first token can take a while on a local model.
+</Callout>
+
+### If the run is not what you wanted
+
+- **Too shallow:** raise the time budget or the round cap, or use **Deep**.
+- **Too broad:** narrow the query with a time range, a product name, or a decision criterion.
+- **Missing sources:** check the search provider and the fallback chain.
+- **Wrong format:** pick a format explicitly instead of **Auto**.
+- **Stopped early:** the cooperative time budget ran out; send a larger `max_time` or pick a longer budget.
+
 ## Terminology
 
 | Term            | Meaning                                                                                                                            |

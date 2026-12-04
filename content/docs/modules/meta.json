@@ -1,4 +1,4 @@
 {
   "title": "Modules",
-  "pages": ["index", "chat", "memory", "research"]
+  "pages": ["index", "chat", "agents", "memory", "skill", "research"]
 }

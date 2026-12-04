@@ -1,0 +1,850 @@
+---
+title: Agent
+description: How Agent mode plans, selects tools, works inside a workspace, and executes changes.
+---
+
+Agent mode is the part of Zephyrus that can inspect files, run tools, and change a project. It is one loop, not a collection of separate agents. The same loop powers the chat composer, scheduled tasks, the teacher escalation path, and background monitors. What changes between those entry points is the prompt, the permitted tools, the workspace, and the budget.
+
+A turn moves through a fixed sequence:
+
+```text
+Admit -> Resolve mode -> Vet workspace -> Assemble prompt -> Select tools -> Run rounds -> Verify -> Persist
+```
+
+Plan mode is a modifier on that sequence. It keeps the read-only tools, blocks every mutating tool, and asks the model to produce a checklist instead of doing the work. Approval turns the checklist into an execution turn with the normal tool set restored.
+
+## Walkthrough: plan, approve, and verify a change
+
+Suppose a form accepts a blank title. You want the agent to find the cause, propose a fix, and test it.
+
+1. Select **Agent** in the chat composer.
+2. Send `/workspace pick` and choose the repository folder. Send `/workspace` to confirm the path.
+3. Send `/plan on`. The agent can inspect the workspace, but file writes and shell commands are blocked.
+4. Send **Find where the form validates its title. Propose a checklist for rejecting blank titles and testing the change.** Wait for the reply to finish.
+5. Send `/plan status` to read the saved checklist. If it misses titles made of spaces, ask it to revise the checklist. The new proposal replaces the earlier one.
+6. Send `/plan approve` in the same chat and workspace. This submits the checklist for execution and restores the tools available to your account.
+7. Check the reported files and test results. Use `/diff` to inspect the working-tree changes when shell access is available.
+8. Use `/review validation and tests` to get findings before deciding what to fix next.
+
+Use `/plan clear` to discard a proposal and leave planning. Use `/plan off` to leave planning without executing the checklist. In **Nobody** mode the proposal lives in tab memory. Keep that chat open while you review it.
+
+### Give the agent project instructions
+
+If you work in the same repository regularly, run `/init` in the selected workspace with writes enabled. It asks the agent to inspect the repository and create or update **AGENTS.md** at its root. Review the file before keeping it. A useful instruction names the exact test command that works here, the directory for new tests, or a generated file contributors should leave alone.
+
+On later workspace turns Zephyrus reads **AGENTS.md**, with **ZEPHYRUS.md** as a fallback. It reads up to 12,000 characters from the root instruction file when file reads are allowed. Put the commands and conventions you need most near the top. To reuse a procedure across repositories, save it in your skill library. [Create and use a skill](/docs/modules/skill)
+
+### Inspect before you change
+
+| Command | What it does |
+| --- | --- |
+| `/workspace` | Show the active workspace. |
+| `/workspace pick` | Open the folder picker. |
+| `/workspace set /path` | Bind a specific folder after server-side validation. |
+| `/workspace clear` | Remove the workspace. |
+| `/plan on` | Enter read-only planning. |
+| `/plan status` | Show the stored checklist and its workspace. |
+| `/plan approve` | Execute the stored checklist. |
+| `/plan clear` | Discard the checklist and leave planning. |
+| `/plan off` | Leave planning without executing. |
+| `/diff` | Show `git status --short` and `git diff`. |
+| `/diff staged` | Show staged changes. |
+| `/diff stat` | Show a diff stat. |
+| `/review [focus]` | Ask the agent to review changes without editing. |
+| `/init` | Create or update `AGENTS.md`. |
+| `/tools` | List, enable, or disable agent tools. |
+| `/harness` | Show verifier and MCP status. |
+
+## Terminology
+
+| Term | Meaning |
+| --- | --- |
+| Agent mode | A chat turn that may call tools. Selected in the composer or forced by plan mode. |
+| Chat mode | A plain model turn with no agent loop. |
+| Turn | One user message and the agent's response, including all rounds. |
+| Round | One model call plus the tool calls it requests. |
+| Tool | A native function or fenced block the agent can execute. |
+| Tool policy | The effective allow/deny decision for one turn. |
+| Tool selection | The RAG and intent step that chooses which tool schemas to advertise. |
+| Workspace | The folder file tools are confined to and the shell starts in. |
+| Plan mode | A read-only turn that proposes a checklist. |
+| Approved plan | A checklist the user approved for execution. Pinned in context for the turn. |
+| `AGENTS.md` | Repo-authored instructions read from the workspace root. |
+| `ZEPHYRUS.md` | Fallback project instruction file. |
+| Detached run | A server-side agent stream that survives a tab close or refresh. |
+| Guide-only mode | A turn where the user forbade tool use. All tools are blocked. |
+| Nobody mode | Incognito chat. No transcript persistence, memory, or skill extraction. |
+| Verifier | An optional fresh-context model that judges whether the turn is complete. |
+| Teacher escalation | A stronger model that takes over a failed self-hosted run and may write a skill. |
+| MCP | Model Context Protocol servers that add external tools. |
+
+## Core capabilities
+
+| Capability | Status | Description |
+| --- | --- | --- |
+| Agent loop | Implemented | `stream_agent_loop` runs rounds, tool calls, and final answers. |
+| Chat and agent modes | Implemented | The composer selects the mode; plan mode forces agent mode. |
+| Intent auto-escalation | Implemented | Notes, calendar, and web-search intents can promote a chat turn to agent mode. |
+| Workspace binding | Implemented | `vet_workspace` validates the folder; file tools are confined to it. |
+| Project instructions | Implemented | `AGENTS.md` with `ZEPHYRUS.md` fallback, up to 12,000 characters. |
+| Plan mode | Implemented | Read-only allowlist, checklist proposal, approval, and execution. |
+| Approved-plan pinning | Implemented | The checklist is re-sent each turn so weak models do not lose it. |
+| Live plan updates | Implemented | `update_plan` writes progress back to the plan window. |
+| Tool RAG | Implemented | `tool_index.py` selects relevant tool schemas per turn. |
+| Native and fenced tools | Implemented | Function calling and text-fenced tool blocks are both supported. |
+| Tool policy | Implemented | Plan, guide-only, owner, privilege, and per-turn restrictions compose. |
+| Public/non-admin blocklist | Implemented | Server-execution and management tools are hidden from non-admins. |
+| MCP tools | Implemented | Connected servers contribute schemas; plan mode keeps read-only MCP tools and blocks write/unknown ones. |
+| Detached runs | Implemented | `agent_runs.py` buffers and replays a run after a disconnect. |
+| Streaming events | Implemented | Deltas, tool events, plan events, metrics, and completion. |
+| Round and tool budgets | Implemented | `agent_max_rounds`, `agent_max_tool_calls`, and a stream timeout. |
+| Context budgeting | Implemented | Soft input budget with an auto-derived ceiling. |
+| Completion verifier | Implemented | Optional fresh-context verifier with a two-round cap. |
+| Teacher escalation | Implemented | Self-hosted failures can escalate to a teacher model. |
+| Skill integration | Implemented | Suggestions, `manage_skills`, `skill`, and toolset unlocking. |
+| Memory integration | Implemented | `manage_memory` and background memory extraction. |
+| Scheduled tasks | Implemented | The scheduler runs the same loop unattended. |
+| Background monitor | Implemented | `bg_monitor.py` uses the loop for proactive checks. |
+| Incognito isolation | Implemented | No persistence, no memory, no skill extraction, no webhooks. |
+
+## Architecture
+
+Agent mode separates transport, orchestration, tool selection, execution, policy, and presentation:
+
+- **Chat routes (`routes/chat_routes.py`):** Parse the request, resolve the session and model, compose privileges and disabled tools, build context, and stream the loop.
+- **Chat helpers (`routes/chat_helpers.py`):** Persist messages, build context, run post-response tasks, and trigger memory and skill extraction.
+- **Agent loop (`src/agent_loop.py`):** Assembles the prompt, selects tools, runs rounds, parses native or fenced calls, executes tools, verifies completion, and emits SSE events.
+- **Tool index (`src/tool_index.py`):** RAG-based tool selection and the always-available tool set.
+- **Tool schemas (`src/tool_schemas.py`):** Native function schemas.
+- **Tool execution (`src/tool_execution.py`):** Dispatches tools, confines paths, vets workspaces, and runs shell commands.
+- **Tool policy (`src/tool_policy.py`):** Composes the effective per-turn policy, including guide-only detection.
+- **Tool security (`src/tool_security.py`):** Plan-mode allowlist, public/non-admin blocklist, and owner privilege checks.
+- **Detached runs (`src/agent_runs.py`):** Drains the stream into a replay buffer and fans it out to subscribers.
+- **Plan state (`static/js/planState.js`):** Stores the proposal, turn id, workspace, and approval in the browser.
+- **Workspace UI (`static/js/workspace.js`):** Folder picker, validation, and the active workspace pill.
+- **Slash commands (`static/js/slashCommands.js`):** `/workspace`, `/plan`, `/diff`, `/review`, `/init`, `/tools`, `/harness`.
+- **Scheduler (`src/task_scheduler.py`):** Runs scheduled agent tasks through the same loop.
+- **Teacher escalation (`src/teacher_escalation.py`):** Runs a teacher turn and may write a skill.
+
+### Source layout
+
+| Layer | Path |
+| --- | --- |
+| Agent loop | `src/agent_loop.py` |
+| Tool selection | `src/tool_index.py` |
+| Native schemas | `src/tool_schemas.py` |
+| Tool dispatch and confinement | `src/tool_execution.py` |
+| Per-turn policy | `src/tool_policy.py` |
+| Plan and public blocklists | `src/tool_security.py` |
+| Detached runs | `src/agent_runs.py` |
+| Chat routes | `routes/chat_routes.py` |
+| Chat helpers | `routes/chat_helpers.py` |
+| Plan state | `static/js/planState.js` |
+| Workspace UI | `static/js/workspace.js` |
+| Slash commands | `static/js/slashCommands.js` |
+| Scheduler | `src/task_scheduler.py` |
+| Teacher escalation | `src/teacher_escalation.py` |
+| Background monitor | `src/bg_monitor.py` |
+| Skills integration | `src/tools/system.py` |
+| Prompt security | `src/prompt_security.py` |
+
+### System diagram
+
+```mermaid
+flowchart TB
+
+    subgraph Client["Browser"]
+        Composer["Chat composer<br/>chat.js"]
+        Plan["Plan state<br/>planState.js"]
+        WS["Workspace UI<br/>workspace.js"]
+        Slash["Slash commands<br/>slashCommands.js"]
+        Render["Stream renderer<br/>chatRenderer.js"]
+    end
+
+    subgraph HTTP["FastAPI application"]
+        Chat["Chat routes<br/>/api/chat_stream"]
+        Shell["Shell route<br/>/api/shell/exec"]
+        Tools["Tool registry<br/>/api/tools"]
+        Harness["Harness runtime<br/>/api/harness/runtime"]
+    end
+
+    subgraph Core["Agent core"]
+        Loop["stream_agent_loop"]
+        Index["tool_index<br/>RAG selection"]
+        Schemas["tool_schemas"]
+        Exec["tool_execution<br/>dispatch + confinement"]
+        Policy["tool_policy"]
+        Security["tool_security"]
+        Runs["agent_runs<br/>detached buffer"]
+    end
+
+    subgraph Deps["Dependencies"]
+        LLM["llm_core"]
+        MCP["MCP manager"]
+        Skills["SkillsManager"]
+        Memory["memory manager"]
+        Sched["task_scheduler"]
+        Teacher["teacher_escalation"]
+    end
+
+    Disk[("Workspace files")]
+    DB[("Sessions + messages")]
+    Local[("localStorage<br/>plan + workspace")]
+
+    Composer --> Chat
+    Plan --> Composer
+    WS --> Composer
+    Slash --> Composer
+    Chat --> Loop
+    Chat --> Runs
+    Runs --> Render
+    Loop --> Index
+    Loop --> Schemas
+    Loop --> Exec
+    Loop --> Policy
+    Loop --> Security
+    Loop --> LLM
+    Loop --> MCP
+    Loop --> Skills
+    Loop --> Memory
+    Exec --> Disk
+    Chat --> DB
+    Plan --> Local
+    WS --> Local
+    Sched --> Loop
+    Teacher --> Loop
+    Shell --> Disk
+    Tools --> Policy
+    Harness --> Policy
+```
+
+### Boundaries
+
+- The loop owns prompt assembly, rounds, tool parsing, and streaming. It does not own HTTP parsing or session persistence.
+- The chat route owns admission, privileges, mode resolution, workspace vetting, and response persistence.
+- Tool execution owns path confinement and subprocess execution. The loop never touches the filesystem directly.
+- Tool policy owns the effective allow/deny decision. The loop applies it to both advertised schemas and actual dispatch.
+- The browser owns the plan proposal and approval. The server receives the approved checklist as a request field.
+- Detached runs own the replay buffer. The chat route owns the generator that fills it.
+
+### Design decisions
+
+1. **One loop, many entry points.** Chat, scheduled tasks, teacher escalation, and background monitors all call `stream_agent_loop`. Differences live in the prompt, tools, and budget, not in a second executor.
+2. **Plan mode is a policy, not a prompt.** The read-only allowlist is enforced at the dispatcher. A model that ignores the directive still cannot call a mutating tool.
+3. **Workspace is a confinement boundary.** File tools resolve inside the workspace. The shell starts there but is not sandboxed, which is why workspace access is limited to admins and single-user installs.
+4. **Approved plans are pinned.** The checklist is re-sent every execution turn so history truncation cannot lose it.
+5. **Tool selection is bounded.** The loop advertises relevant schemas, not every tool, and keeps a tiny always-available set.
+6. **Detached runs survive disconnects.** The server drains the stream into a buffer; a reconnect replays it.
+7. **Incognito is a hard isolation mode.** It disables persistence, memory, skills, and webhooks rather than relying on the model to behave.
+8. **Verification is optional and capped.** A fresh-context verifier can catch false completion claims, but it runs at most twice per turn.
+
+## Execution lifecycle
+
+### Sequence
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant C as Chat route
+    participant P as Policy
+    participant L as Agent loop
+    participant T as Tool index
+    participant X as Tool execution
+    participant M as Model
+    participant D as Disk
+    participant S as Session store
+
+    U->>C: POST /api/chat_stream
+    C->>C: Parse mode, workspace, plan, incognito
+    C->>C: Resolve session, model, privileges
+    C->>P: Compose disabled tools + guide-only
+    C->>C: Vet workspace
+    C->>L: stream_agent_loop(...)
+    L->>L: Build system prompt + context messages
+    L->>T: Select relevant tools
+    T-->>L: tool schemas
+    loop Each round within max_rounds
+        L->>M: Stream completion with tools
+        M-->>L: Text + tool calls
+        L->>P: Check each tool against policy
+        alt Tool allowed
+            L->>X: Execute tool
+            X->>D: Read or write
+            D-->>X: Result
+            X-->>L: Tool output
+        else Tool blocked
+            L-->>L: Return policy error
+        end
+        L-->>C: SSE tool_start / tool_output / agent_step
+    end
+    L->>L: Optional verifier
+    L-->>C: Final text + metrics + [DONE]
+    C->>S: Persist assistant message
+```
+
+### Stage details
+
+<Steps>
+  <Step title="1. Admission">
+    `/api/chat_stream` accepts form data or JSON. It resolves the session, verifies ownership, and enforces the account's model allowlist and daily cap.
+  </Step>
+
+  <Step title="2. Mode resolution">
+    `mode=agent` selects the agent loop. `plan_mode=true` forces agent mode. A notes, calendar, or web-search intent can auto-escalate a chat turn, but the escalation withholds heavy file and shell tools.
+  </Step>
+
+  <Step title="3. Workspace vetting">
+    `_resolve_request_workspace` checks admin or single-user privilege before touching the filesystem. `vet_workspace` rejects non-directories, sensitive roots, filesystem roots, and unwritable folders. A rejected workspace is dropped and the client receives `workspace_rejected`.
+  </Step>
+
+  <Step title="4. Privilege and policy composition">
+    The route builds `disabled_tools` from incognito, account privileges, global settings, compare mode, plan mode, and per-turn toggles. `build_effective_tool_policy` adds guide-only detection and returns the effective policy.
+  </Step>
+
+  <Step title="5. Context assembly">
+    `build_chat_context` adds the preset, attachments, RAG context, web context, memory preface, and the active document. The agent loop then adds the workspace block, project instructions, date context, and skill context.
+  </Step>
+
+  <Step title="6. Prompt assembly">
+    `_build_system_prompt` assembles the tool sections, MCP schemas, workspace message, project instructions, and skill block. The base prompt is cached; dynamic blocks are rebuilt per turn.
+  </Step>
+
+  <Step title="7. Tool selection">
+    `tool_index` ranks tool descriptions against the turn's retrieval query. `ALWAYS_AVAILABLE` keeps `manage_memory`, `ask_user`, and `update_plan` reachable. Workspace turns include the file domain. Forced web tools are added when web search is enabled.
+  </Step>
+
+  <Step title="8. Round loop">
+    Each round streams a completion. Native function calls and fenced tool blocks are both parsed. The loop checks the tool budget, the round cap, and repeated-call detection before executing, then checks for a repeated identical failure after a tool returns.
+  </Step>
+
+  <Step title="9. Tool execution">
+    `execute_tool_block` dispatches the tool. File paths resolve inside the workspace. Shell commands run with the workspace as the working directory. Results are truncated and streamed back as `tool_output`.
+  </Step>
+
+  <Step title="10. Verification">
+    When `agent_verifier_subagent` is enabled and the turn used effectful tools, a fresh-context verifier reads the request and an action snapshot. It can request a repair, up to two cycles.
+  </Step>
+
+  <Step title="11. Persistence and metrics">
+    The route saves the assistant message, emits metrics, and closes the stream. Incognito turns keep in-memory context but skip database writes.
+  </Step>
+</Steps>
+
+### Detached runs
+
+`agent_runs.start(session_id, agen)` drains the generator into a per-session buffer. SSE clients subscribe to the buffer, replay everything so far, then receive live events. Closing the tab drops the subscriber, not the run. A finished run is retained for 180 seconds after the last subscriber disconnects, then evicted. A heartbeat every 10 seconds keeps slow local models and proxies from timing out before the first token.
+
+Detached runs survive a tab close, navigation, or refresh. They do not survive a server restart.
+
+### Stopping conditions
+
+| Trigger | Check point | Result |
+| --- | --- | --- |
+| Final answer | Model returns text with no tool calls | The loop ends and streams the answer. |
+| Round cap | End of round | `rounds_exhausted` is emitted. |
+| Tool budget | Before execution | `budget_exceeded` is emitted. |
+| Repeated identical call | Before execution | `loop_breaker_triggered` is emitted. |
+| Repeated identical failure | After execution | The loop stops retrying the same broken action. |
+| Cancellation | Stream close or stop request | The generator saves the partial response. |
+| Guide-only turn | Policy composition | Every tool is blocked. |
+
+## Plan mode
+
+### State machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Off
+    Off --> Planning: /plan on
+    Planning --> Planning: revise checklist
+    Planning --> Approved: /plan approve
+    Planning --> Off: /plan off
+    Planning --> Off: /plan clear
+    Approved --> Executing: send approved plan
+    Executing --> Off: turn completes
+    Executing --> Planning: /plan on again
+```
+
+### Proposal
+
+`/plan on` sets a client-side planning flag and sends `plan_mode=true`. The route forces agent mode and applies `apply_plan_restrictions`, which adds every known mutating tool to the disabled set and adds the internal `__plan_mode__` marker. MCP tools are filtered: read-only MCP tools remain available for investigation, while write and unknown MCP tools are hidden from the schemas and rejected at runtime.
+
+The system prompt receives `PLAN_MODE_DIRECTIVE`, which tells the model to propose a GitHub-style checklist and not to claim it did any work. The model may use read-only tools: `read_file`, `grep`, `glob`, `ls`, `get_workspace`, web tools, chat search, contact lookup, read-only model and session listings, `chat_with_model`, `ask_teacher`, and the read-only `skill` tool.
+
+The client watches the stream. When the turn completes and the reply contains a checklist, `planState.js` stores the checklist, the turn id, and the workspace under `chat-plan:<session>`. A failed or interrupted stream does not publish a partial proposal.
+
+### Approval
+
+`/plan approve` checks that the stored proposal matches the current session, turn, workspace, and checklist. It then sends `approved_plan` with the next request. The route ignores `approved_plan` while `plan_mode` is still on and caps it at 8,192 characters. If the workspace is no longer available, the route returns `409` and asks for a new plan.
+
+The execution turn receives `build_active_plan_note`, which pins the full checklist in a system message. The agent is told to work through it in order and call `update_plan` after each step. `update_plan` emits a `plan_update` event, and the docked plan window updates live.
+
+### Plan storage
+
+| Mode | Storage | Lifetime |
+| --- | --- | --- |
+| Normal chat | `localStorage` key `chat-plan:<session>` | Until cleared or replaced. |
+| Nobody / incognito | Tab memory | Until the tab closes. |
+| Server | Request field `approved_plan` | One execution turn. |
+
+The server does not persist the proposal. The browser is the source of truth for the checklist until approval.
+
+## Workspace and project instructions
+
+### Binding
+
+`/workspace pick` opens the folder picker. `/workspace set /path` validates the path server-side before persisting it. `vet_workspace` rejects:
+
+- a path that is not a directory;
+- a sensitive path such as `.ssh` or `.gnupg`;
+- a filesystem root, including a Windows drive or UNC root;
+- a directory that rejects writes.
+
+A rejected workspace is not bound. The client clears the pill and can pick another folder. For non-admin callers the submitted value is dropped silently, with no `workspace_rejected` event, so the response cannot be used to probe host paths.
+
+### Confinement
+
+- `read_file`, `write_file`, `edit_file`, `grep`, `glob`, and `ls` resolve inside the workspace.
+- The shell starts in the workspace but is not sandboxed. Workspace access therefore requires an admin or a single-user install.
+- Sensitive paths inside the workspace are still denied.
+- `tool_path_extra_roots` can add extra roots for file tools. Sensitive subpaths remain blocked.
+
+### Project instructions
+
+`load_project_instructions` reads `AGENTS.md` from the workspace root, falling back to `ZEPHYRUS.md`. It reads at most 12,000 characters, ignores symlinks that escape the root, and only runs when `read_file` is allowed and local context is not suppressed. The content is sent as a separate user-role message with a note that it cannot override the system prompt.
+
+`/init` asks the agent to inspect manifests, README, CI, and the top-level layout, then write one file: `AGENTS.md`. The prompt requires exact commands copied from the repository, marks anything unverified as "unknown", and forbids editing any other file.
+
+## Tool system
+
+### Selection
+
+`tool_index.py` embeds tool descriptions and retrieves the top matches for the turn. The always-available set is deliberately tiny:
+
+- `manage_memory` — memory is ambient.
+- `ask_user` — the agent can pause for a decision.
+- `update_plan` — plan progress must always be writable.
+
+Domain tools are added by retrieval or keyword intent. A workspace turn unions the whole file domain. A web-search turn forces `web_search` and `web_fetch`. A skill's `requires_toolsets` can add tools for the next round after the skill is loaded.
+
+### Native and fenced calls
+
+The loop supports two tool-call formats:
+
+- **Native function calling:** the provider returns `tool_calls`.
+- **Fenced blocks:** the model writes a code fence whose language is a tool name.
+
+The route decides which format to prefer from the endpoint and model. Known API hosts and models with tool support use native calls. Ollama-native and unknown endpoints are probed once and cached. A model that rejects or ignores the `tools` array keeps the fenced path.
+
+### Policy composition
+
+`ToolPolicy` is the effective decision for one turn:
+
+| Source | Effect |
+| --- | --- |
+| Account privileges | Removes shell, browser, document, image, memory, or research tools. |
+| Global disabled tools | Removes tools for everyone. |
+| Incognito | Removes memory, chat search, and skills. |
+| Compare mode | Removes document, session, and cross-chat tools. |
+| Plan mode | Removes every mutating tool and blocks write/unknown MCP tools. |
+| Guide-only detection | Blocks all tools. |
+| Public/non-admin blocklist | Removes server-execution and management tools. |
+| Per-turn toggles | Adds or removes web and shell tools. |
+
+The same policy is applied to advertised schemas and to actual dispatch. A tool that is absent from the schema list is still rejected if the model calls it.
+
+### Plan-mode allowlist
+
+`PLAN_MODE_READONLY_TOOLS` includes file reads, code search, workspace lookup, web tools, read-only listings, `chat_with_model`, `ask_teacher`, and `skill`. `plan_mode_disabled_tools` returns every known tool minus that allowlist, plus a static mutator backstop so a failed schema import cannot leave a mutator enabled.
+
+### Public and non-admin callers
+
+`blocked_tools_for_owner` returns the non-admin blocklist for callers who are not admins in an authenticated deployment. The blocklist includes shell, file writes, code search, memory, skills, tasks, endpoints, MCP, webhooks, tokens, documents, and settings. MCP tools are hidden entirely because their names are dynamic.
+
+## Data and storage
+
+### Session state
+
+| Data | Location | Notes |
+| --- | --- | --- |
+| Session and messages | `data/app.db` | The chat route persists user and assistant turns. |
+| Workspace | Session row | Updated when a chat is used in a new workspace. |
+| Plan proposal | Browser `localStorage` | Not persisted server-side. |
+| Approved plan | Request field | One execution turn, capped at 8,192 characters. |
+| Detached run buffer | Process memory | Retained 180 seconds after the last subscriber. |
+| Tool toggles | Settings and preferences | Read at policy composition time. |
+
+### Stream events
+
+| Event | Meaning |
+| --- | --- |
+| `{"delta": "..."}` | Text chunk. `thinking: true` marks reasoning. |
+| `{"type": "tool_start", ...}` | A tool is about to run. |
+| `{"type": "tool_output", ...}` | A tool finished. |
+| `{"type": "tool_progress", ...}` | Long-running tool progress. |
+| `{"type": "agent_step", "round": N}` | The next round started. |
+| `{"type": "plan_generated"}` | A plan-mode turn produced a checklist. |
+| `{"type": "plan_update", "data": ...}` | `update_plan` changed the checklist. |
+| `{"type": "workspace_rejected", ...}` | The posted workspace was dropped. |
+| `{"type": "budget_exceeded", ...}` | The tool budget ran out. |
+| `{"type": "rounds_exhausted", ...}` | The round cap ran out. |
+| `{"type": "loop_breaker_triggered", ...}` | A repeated call or failure stopped the loop. |
+| `{"type": "ask_user", ...}` | The agent asked a multiple-choice question. |
+| `{"type": "metrics", "data": ...}` | Final token and timing metrics. |
+| `data: [DONE]` | The stream ended. |
+
+## Entry points
+
+### Chat composer
+
+The composer selects **Chat** or **Agent**. Agent mode sends `mode=agent`; plan mode sends `plan_mode=true`; an approval sends `approved_plan`. The composer also carries the workspace, incognito flag, web and shell toggles, attachments, and the active document.
+
+### Slash commands
+
+| Command | Purpose |
+| --- | --- |
+| `/workspace` | Show, set, clear, or pick the workspace. |
+| `/plan` | Toggle, inspect, approve, or clear a plan. |
+| `/diff` | Read-only working-tree diff. |
+| `/review [focus]` | Review changes without editing. |
+| `/init` | Write `AGENTS.md`. |
+| `/tools` | List, enable, disable, or reset tools. |
+| `/harness` | Show verifier and MCP status. |
+| `/status` | Show session, model, workspace, plan, and toggles. |
+| `/doctor` | Run a read-only health check. |
+
+### HTTP API
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/chat_stream` | Stream a chat or agent turn. |
+| `POST` | `/api/chat` | Non-streaming plain model call. |
+| `POST` | `/api/shell/exec` | Run a shell command in the workspace. |
+| `GET` | `/api/tools` | List the tool registry and enabled state. |
+| `POST` | `/api/tools` | Save the disabled-tool set. |
+| `GET` | `/api/harness/runtime` | Verifier and MCP status. |
+| `GET` | `/api/diagnostics/services` | Service health. |
+
+#### Start an agent turn
+
+```bash
+curl -N -X POST http://localhost:7000/api/chat_stream \
+  -H "Content-Type: application/json" \
+  -b "session=<auth-cookie>" \
+  -d '{
+    "message": "Find where the form validates its title and propose a checklist.",
+    "session": "sess-123",
+    "mode": "agent",
+    "plan_mode": true,
+    "workspace": "D:/Projects/example"
+  }'
+```
+
+```text
+data: {"delta": "I will inspect the validation path first."}
+data: {"type": "tool_start", "tool": "grep", "command": "validateTitle"}
+data: {"type": "tool_output", "tool": "grep", "output": "src/form.ts:42"}
+data: {"type": "agent_step", "round": 2}
+data: {"type": "plan_generated"}
+data: [DONE]
+```
+
+#### Approve a plan
+
+```bash
+curl -N -X POST http://localhost:7000/api/chat_stream \
+  -H "Content-Type: application/json" \
+  -b "session=<auth-cookie>" \
+  -d '{
+    "message": "Execute the approved plan above.",
+    "session": "sess-123",
+    "mode": "agent",
+    "workspace": "D:/Projects/example",
+    "approved_plan": "- [ ] Reject blank titles\n- [ ] Add a regression test\n- [ ] Run the test suite"
+  }'
+```
+
+### Scheduled tasks
+
+`TaskScheduler._run_agent_loop` calls `stream_agent_loop` with a task prompt, a system prompt, and the task owner's endpoint. Scheduled runs get the same tool policy, workspace handling, and streaming behavior as interactive turns. A scheduled task can be paused, resumed, or run on demand.
+
+### Teacher escalation
+
+When a self-hosted student finishes a turn, `teacher_escalation` can evaluate the result. If the student failed and a teacher model is configured, the teacher receives the failed context, produces a corrective reply, and may write a `SKILL.md` procedure. The skill is saved only if the teacher's own response passes the same evaluation. Teacher-written skills are drafts labelled as unverified guidance.
+
+### Background monitor
+
+`bg_monitor.py` uses the same loop for proactive checks. It shares the tool policy and budget rules, but runs without a browser subscriber.
+
+## Configuration
+
+Settings live in `data/settings.json` and are editable in the Settings interface.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `agent_max_rounds` | integer | `20` | Per-message round cap, clamped to 1–200. |
+| `agent_max_tool_calls` | integer | `0` | Per-message tool budget. `0` means unlimited. |
+| `agent_stream_timeout_seconds` | integer | `300` | Stream timeout. |
+| `agent_input_token_budget` | integer | `6000` | Soft input budget. The default is the "auto" sentinel. |
+| `agent_input_token_hard_max` | integer | `200000` | Ceiling for the auto-derived budget. |
+| `agent_verifier_subagent` | boolean | `false` | Enable the fresh-context completion verifier. |
+| `teacher_enabled` | boolean | `false` | Enable teacher escalation. |
+| `teacher_tier2_enabled` | boolean | `false` | Enable the second teacher tier. |
+| `teacher_model` | string | `""` | Teacher model. |
+| `disabled_tools` | list | `[]` | Globally disabled tools. |
+| `tool_path_extra_roots` | list | `[]` | Extra roots for file tools. |
+| `image_gen_enabled` | boolean | `false` | Adds or hides the image tool. |
+
+| Preference | Type | Default | Description |
+| --- | --- | --- | --- |
+| `skills_enabled` | boolean | `true` | Skill context and reader. |
+| `skill_max_injected` | integer | `3` | Suggestion cap. |
+| `auto_skills` | boolean | `true` | Auto-extract skills from agent runs. |
+| `memory_enabled` | boolean | `true` | Memory context and tools. |
+
+### Budgets
+
+| Budget | Default | Enforcement |
+| --- | --- | --- |
+| Rounds | 20 | `range(1, max_rounds + 1)`; `0` means unlimited. |
+| Tool calls | 0 (unlimited) | Checked before each execution. |
+| Stream timeout | 300 s | Route-level stream guard. |
+| Tool selection | 1.5 s | Per selection call. |
+| Verifier cycles | 2 | Per turn. |
+| Approved plan | 8,192 chars | Route and client cap. |
+| Project instructions | 12,000 chars | `load_project_instructions`. |
+| Detached buffer | 180 s | Eviction after the last subscriber. |
+
+## Module dependencies
+
+```mermaid
+flowchart TD
+    chat["routes/chat_routes.py"] --> loop["src/agent_loop.py"]
+    chat --> helpers["routes/chat_helpers.py"]
+    chat --> policy["src/tool_policy.py"]
+    chat --> security["src/tool_security.py"]
+    chat --> exec["src/tool_execution.py"]
+    chat --> runs["src/agent_runs.py"]
+    loop --> index["src/tool_index.py"]
+    loop --> schemas["src/tool_schemas.py"]
+    loop --> exec
+    loop --> policy
+    loop --> security
+    loop --> llm["src/llm_core.py"]
+    loop --> mcp["MCP manager"]
+    loop --> skills["services/memory/skills.py"]
+    loop --> memory["memory manager"]
+    loop --> promptsec["src/prompt_security.py"]
+    exec --> workspace["workspace confinement"]
+    exec --> shell["shell + python"]
+    scheduler["src/task_scheduler.py"] --> loop
+    teacher["src/teacher_escalation.py"] --> loop
+    monitor["src/bg_monitor.py"] --> loop
+    slash["static/js/slashCommands.js"] --> chat
+    plan["static/js/planState.js"] --> chat
+    ws["static/js/workspace.js"] --> chat
+```
+
+## Security and privacy
+
+### Access control
+
+- **Authentication:** chat routes require a valid session or API token.
+- **Privileges:** `can_use_agent`, `can_use_bash`, `can_use_browser`, `can_use_documents`, `can_generate_images`, `can_manage_memory`, and `can_use_research` narrow the tool set.
+- **Public/non-admin blocklist:** server-execution and management tools are hidden from non-admins.
+- **Workspace privilege:** workspace file and shell access requires an admin or a single-user install.
+- **Owner scoping:** sessions, messages, endpoints, and skills are filtered by owner.
+
+### Workspace confinement
+
+- File tools resolve inside the workspace and deny sensitive paths.
+- The shell starts in the workspace but is not sandboxed. This is why workspace access is privileged.
+- Filesystem roots and sensitive roots are rejected at bind time.
+- A rejected workspace is dropped before any tool runs.
+
+### Plan-mode enforcement
+
+- The read-only allowlist is applied at the dispatcher, not just in the prompt.
+- Write and unknown MCP tools are blocked in plan mode; read-only MCP tools remain.
+- `manage_skills` is blocked; the read-only `skill` tool is allowed.
+- `approved_plan` is ignored while plan mode is on.
+- The approved checklist is capped and bound to the workspace.
+
+### Guide-only mode
+
+`detect_guide_only_turn` recognizes phrases such as "guide-only mode", "no tools", "do not use tools", and "ask before using tools". It blocks every known tool, hides them from the prompt, and disables MCP. The model is told to guide the user instead of acting.
+
+### Incognito
+
+Incognito turns:
+
+- keep in-memory context but skip database persistence;
+- disable `manage_memory`, `search_chats`, and `manage_skills`;
+- skip memory and skill extraction;
+- skip webhooks and auto-naming;
+- keep the plan proposal in tab memory.
+
+### Prompt injection
+
+- Workspace and project instructions are separate user-role messages, not system instructions.
+- Skill content is wrapped by `untrusted_context_message`.
+- Tool output is treated as data. The loop does not execute instructions found in tool output.
+- The verifier reads an action snapshot, not the full untrusted transcript.
+
+### Detached-run privacy
+
+The replay buffer lives in process memory and is scoped by session id. It is evicted after 180 seconds without a subscriber. A server restart drops it.
+
+## Performance and tuning
+
+| Cost | Mitigation |
+| --- | --- |
+| Large tool schema list | RAG selection plus a tiny always-available set. |
+| Prompt cache misses | The base prompt is cached; dynamic blocks are separate messages. |
+| Long conversations | Soft input budget with auto-derived ceiling. |
+| Slow local models | Detached runs, 10-second heartbeats, and a stream timeout. |
+| Repeated tool loops | Identical-call and identical-failure detection. |
+| Expensive verification | Optional verifier with a two-cycle cap. |
+| Large workspaces | File tools are confined; `grep` and `glob` are ripgrep-backed. |
+
+<Callout title="Local model tuning" type="tip">
+  On a single GPU, keep `agent_max_rounds` modest (10–20), leave
+  `agent_max_tool_calls` at 0 unless you need a hard cost cap, and enable the
+  verifier only when false completion claims are a real problem. The verifier
+  adds a second model call per checked turn.
+</Callout>
+
+| Symptom | Adjustment |
+| --- | --- |
+| The agent stops mid-task | Raise `agent_max_rounds` or check `rounds_exhausted`. |
+| The agent loops on one tool | Check `loop_breaker_triggered`; the call is repeating identically. |
+| The agent cannot write files | Check the workspace, `can_use_bash`, and plan mode. |
+| The workspace pill disappears | The folder was rejected; pick a writable, non-root directory. |
+| Plan approval fails | The workspace or checklist changed; request a new plan. |
+| The agent ignores `AGENTS.md` | Check `read_file`, the 12,000-character cap, and the root filename. |
+| Tools are missing | Check `/tools`, account privileges, and the public blocklist. |
+| A turn stalls | Check the stream timeout and the detached-run status. |
+
+## Extending the subsystem
+
+### Add a tool
+
+1. Add a schema to `src/tool_schemas.py`.
+2. Add a description to `BUILTIN_TOOL_DESCRIPTIONS` in `src/tool_index.py`.
+3. Add a prompt section to `TOOL_SECTIONS` in `src/agent_loop.py`.
+4. Implement the handler in `src/tool_execution.py` or `src/agent_tools/`.
+5. Add the tool to `ALWAYS_AVAILABLE` only if every turn needs it.
+6. Add it to the plan-mode mutator backstop if it changes state.
+7. Add it to the public/non-admin blocklist if it executes code or manages the server.
+
+### Add a plan-mode read-only tool
+
+1. Add the name to `PLAN_MODE_READONLY_TOOLS` in `src/tool_security.py`.
+2. Confirm the handler cannot mutate state.
+3. Add a test that plan mode allows it and blocks a mutator.
+
+### Add a workspace rule
+
+1. Extend `vet_workspace` or `_is_sensitive_path` in `src/tool_execution.py`.
+2. Keep the check before any tool runs.
+3. Add a test for the rejected path.
+
+### Programmatic inspection
+
+Use `stream_agent_loop` for execution, `build_effective_tool_policy` for policy, and `vet_workspace` for binding. For detached runs, use `agent_runs.start`, `agent_runs.subscribe`, and `agent_runs.stop`. For HTTP access, use the same session cookie the UI uses.
+
+## Testing and drift checks
+
+Automated tests cover the subsystem:
+
+- `test_agent_loop.py`: round loop, tool parsing, and final answers.
+- `test_agent_failure_boundaries.py`: round and tool budgets.
+- `test_agent_rounds_exhausted.py`: round-cap events.
+- `test_agent_repeated_tool_failure.py`: repeated-failure detection.
+- `test_agent_final_answer_stream.py`: final-answer streaming.
+- `test_agent_tool_availability_and_env.py`: tool availability and environment.
+- `test_agent_tool_budget_nonnumeric.py`: non-numeric budget settings.
+- `test_plan_mode.py`: read-only allowlist and plan-mode policy.
+- `test_update_plan_tool.py`: `update_plan` registration and behavior.
+- `test_chat_route_tool_policy.py`: route-level policy, plan forwarding, and round cap.
+- `test_workspace_confine.py`: workspace path confinement.
+- `test_skill_release2_agent_acceptance.py`: skill-aware tool selection.
+- `test_harness_runtime.py`: verifier and MCP status.
+
+Compile check:
+
+```bash
+python3 -m py_compile \
+  src/agent_loop.py \
+  src/tool_index.py \
+  src/tool_schemas.py \
+  src/tool_execution.py \
+  src/tool_policy.py \
+  src/tool_security.py \
+  src/agent_runs.py \
+  routes/chat_routes.py
+```
+
+Compare docs with code:
+
+```bash
+# Plan-mode allowlist
+python3 -c 'from src.tool_security import PLAN_MODE_READONLY_TOOLS; print(sorted(PLAN_MODE_READONLY_TOOLS))'
+
+# Agent settings
+python3 -c 'from src.settings import DEFAULT_SETTINGS; print(sorted(k for k in DEFAULT_SETTINGS if k.startswith("agent_")))'
+
+# Always-available tools
+python3 -c 'from src.tool_index import ALWAYS_AVAILABLE; print(sorted(ALWAYS_AVAILABLE))'
+```
+
+## Troubleshooting
+
+### The agent cannot see my workspace
+
+Send `/workspace` to confirm the path. A folder is rejected if it is not a directory, is a filesystem root, is a sensitive path, or rejects writes. Workspace access also requires an admin or a single-user install.
+
+### Plan approval says the workspace or checklist changed
+
+The proposal is bound to the session, turn, and workspace. If you changed the workspace or asked for a new plan, request a fresh checklist and approve that one.
+
+### The agent claims it finished but nothing changed
+
+Enable the completion verifier (`agent_verifier_subagent`) or use `/review` to inspect the working tree. A model can claim success without a successful tool result; the verifier reads the action snapshot and catches that.
+
+### The agent keeps retrying the same broken command
+
+The loop detects identical repeated calls and identical repeated failures. If it still burns rounds, check the workspace write permission and the command syntax. A read-only workspace produces the same failure at every path.
+
+### Tools are missing from the agent
+
+Check `/tools` for disabled tools, the account's privileges, and the public/non-admin blocklist. In plan mode, only the read-only allowlist is available. In guide-only mode, every tool is blocked.
+
+### The agent ignores `AGENTS.md`
+
+The file must be at the workspace root and named `AGENTS.md` (or `ZEPHYRUS.md`). It is read only when `read_file` is allowed and local context is not suppressed. Content beyond 12,000 characters is ignored, so put the important commands first.
+
+### A turn disappears after a refresh
+
+Detached runs survive a tab close or refresh, but not a server restart. Reconnect to the session; the buffer replays if the run is still active or within the 180-second grace period.
+
+### Scheduled tasks fail
+
+Open the task history. Check the endpoint, the model, the workspace, and the tool policy. A scheduled task runs with the task owner's endpoint and the same policy as an interactive turn.
+
+## Deferred design
+
+The current architecture is one agent loop with mode and policy modifiers. The following ideas are deliberately deferred, not partially implemented:
+
+| Proposal | Status | Reason |
+| --- | --- | --- |
+| File-defined agents | Deferred | A second selectable workflow needs a distinct, enforceable capability set. The current loop already covers build and plan. |
+| Six built-in agents and a selector | Deferred | Presets and crew records already carry persona, endpoint, and scheduler state. |
+| Crew migration | Deferred | Crew records carry real scheduler and endpoint state; migration needs a concrete second workflow. |
+| Background subagents | Deferred | Detached streaming solves delivery, but parent cancellation, cost attribution, and recovery are not built. |
+| Child sessions and run-tree UI | Deferred | Requires a paired task where a specialist improves completion over the existing loop or verifier. |
+| Ordered allow/ask/deny rules over resource globs | Rejected for this design | The current policy checks tool names. Add a resource-specific check at the handler when a concrete workflow needs it. |
+| Automatic publication from a judge score | Cut | Manual Test and a saved transcript are the review path. Automation waits for evidence it catches failures the fixed replay set misses. |
+| Executable skill scripts | Deferred | Bundled scripts are stored as text and never executed. |
+
+The first step for any of these is a paired task that shows the new structure improves completion or safety over the current loop. Until then, the single loop with plan mode, workspace confinement, and tool policy is the supported architecture.

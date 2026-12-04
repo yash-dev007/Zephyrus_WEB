@@ -1,6 +1,6 @@
 ---
 title: Modules
-description: The sixteen integrated modules that make up a Zephyrus workspace.
+description: The integrated modules and capabilities that make up a Zephyrus workspace.
 ---
 
 Zephyrus is one server with a set of cooperating modules. Modules share the same
@@ -12,7 +12,9 @@ to research to documents without exporting anything.
 | Module    | What it does                       | State  |
 | --------- | ---------------------------------- | ------ |
 | Chat      | Streaming conversations with tools | Stable |
+| Agent     | Plans, calls tools and edits files | Stable |
 | Memory    | Long-term facts and retrieval      | Stable |
+| Skills    | Reusable SKILL.md procedures       | Stable |
 | Research  | Multi-source web research          | Stable |
 | Documents | Upload, parse and query files      | Stable |
 | Email     | Read, draft and send mail          | Stable |
@@ -40,8 +42,14 @@ All modules use the same building blocks:
   <Card title="Chat" href="/docs/modules/chat">
     Streaming responses, tool calls and conversation history.
   </Card>
+  <Card title="Agent" href="/docs/modules/agents">
+    Plan mode, workspace tools and verified changes.
+  </Card>
   <Card title="Memory" href="/docs/modules/memory">
     How facts are extracted, stored and recalled.
+  </Card>
+  <Card title="Skills" href="/docs/modules/skill">
+    Author, import and reuse SKILL.md procedures.
   </Card>
   <Card title="Research" href="/docs/modules/research">
     Source discovery, fetching and citation.
