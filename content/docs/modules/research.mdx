@@ -36,20 +36,20 @@ Suppose you want to compare two databases for a real-time analytics workload.
 
 A finished report is also listed in the **Library**, where you can search, filter, sort, archive, and delete saved reports.
 
-| Control | What it changes |
-| --- | --- |
-| Query | The investigation question. Be specific about the comparison, time range, or decision. |
-| Rounds | Auto (up to 20) or a fixed cap from 1 to 20. |
-| Format | Auto, Product, Compare, How-to, Landscape, or Fact-check. |
-| Time budget | Quick (2 minutes), Standard (5 minutes), Deep (15 minutes), or a custom value from 1 to 30 minutes. |
-| Search provider | System default, SearXNG, DuckDuckGo, Tavily, Brave, Google, or Serper. |
-| Model and endpoint | An override for the research backend. |
-| Batch queue | Run multiple queries in parallel or one after another. |
+| Control            | What it changes                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------- |
+| Query              | The investigation question. Be specific about the comparison, time range, or decision.              |
+| Rounds             | Auto (up to 20) or a fixed cap from 1 to 20.                                                        |
+| Format             | Auto, Product, Compare, How-to, Landscape, or Fact-check.                                           |
+| Time budget        | Quick (2 minutes), Standard (5 minutes), Deep (15 minutes), or a custom value from 1 to 30 minutes. |
+| Search provider    | System default, SearXNG, DuckDuckGo, Tavily, Brave, Google, or Serper.                              |
+| Model and endpoint | An override for the research backend.                                                               |
+| Batch queue        | Run multiple queries in parallel or one after another.                                              |
 
 <Callout title="What to expect" type="info">
-  A single lookup is faster with a normal web search. Deep Research is for questions
-  that need comparison, cross-source verification, or synthesis. A standard run makes
-  several model calls per round, so the first token can take a while on a local model.
+  A single lookup is faster with a normal web search. Deep Research is for questions that
+  need comparison, cross-source verification, or synthesis. A standard run makes several
+  model calls per round, so the first token can take a while on a local model.
 </Callout>
 
 ### If the run is not what you wanted
@@ -675,19 +675,19 @@ Feature flags live in `data/features.json`:
 
 `DeepResearcher` uses these values when a setting or request does not override them:
 
-| Parameter                      | Default | Meaning                                         |
-| ------------------------------ | ------- | ----------------------------------------------- |
+| Parameter                      | Default | Meaning                                                                |
+| ------------------------------ | ------- | ---------------------------------------------------------------------- |
 | `max_rounds`                   | 8       | Round cap. The panel starts on Auto and falls back to 20 for progress. |
-| `min_rounds`                   | 2       | Rounds before the model can stop the loop.      |
-| `max_time`                     | 300 s   | Cooperative budget.                             |
-| `max_urls_per_round`           | 8       | Unique URLs per round.                          |
-| `max_results_per_query`        | 5       | Search results requested per query.             |
-| `final_report_reserve_seconds` | 45      | Time held for the final report.                 |
-| `max_content_chars`            | 15000   | Page text cap.                                  |
-| `max_report_tokens`            | 8192    | Internal report token fallback.                 |
-| `extraction_concurrency`       | 3       | Parallel extraction calls.                      |
-| `max_empty_rounds`             | 2       | Empty rounds allowed before the loop ends.      |
-| `synthesis_window`             | 10      | Recent findings included in a synthesis prompt. |
+| `min_rounds`                   | 2       | Rounds before the model can stop the loop.                             |
+| `max_time`                     | 300 s   | Cooperative budget.                                                    |
+| `max_urls_per_round`           | 8       | Unique URLs per round.                                                 |
+| `max_results_per_query`        | 5       | Search results requested per query.                                    |
+| `final_report_reserve_seconds` | 45      | Time held for the final report.                                        |
+| `max_content_chars`            | 15000   | Page text cap.                                                         |
+| `max_report_tokens`            | 8192    | Internal report token fallback.                                        |
+| `extraction_concurrency`       | 3       | Parallel extraction calls.                                             |
+| `max_empty_rounds`             | 2       | Empty rounds allowed before the loop ends.                             |
+| `synthesis_window`             | 10      | Recent findings included in a synthesis prompt.                        |
 
 The `research_max_tokens` setting (16,384 by default) overrides the internal `max_report_tokens` fallback.
 

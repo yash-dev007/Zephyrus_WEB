@@ -23,12 +23,12 @@ Suppose you collect handoff notes every Friday and want a consistent digest.
 4. Open the **Skills** tab, expand the card, and check the generated `SKILL.md`.
 5. Select **Publish**. A published skill is eligible for automatic discovery and slash invocation.
 
-| Field | Example |
-| --- | --- |
-| Title | `handoff-digest` |
-| When to use | When I paste shift notes and ask for a handoff for the next person. |
-| How | Group the notes under Finished, In progress, and Blocked. Keep the owner and due date wherever the notes give one. End with the next action. |
-| Tags | `handoff, status, weekly` |
+| Field       | Example                                                                                                                                      |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title       | `handoff-digest`                                                                                                                             |
+| When to use | When I paste shift notes and ask for a handoff for the next person.                                                                          |
+| How         | Group the notes under Finished, In progress, and Blocked. Keep the owner and due date wherever the notes give one. End with the next action. |
+| Tags        | `handoff, status, weekly`                                                                                                                    |
 
 Now use it in chat:
 
@@ -44,14 +44,14 @@ The picker opens. Search for **handoff**, select the skill, and add your notes t
 
 Check that the reply puts translation under **Blocked** and keeps Maya's deadline. If a detail is lost, edit the procedure in **Brain → Skills** and try the same notes again.
 
-| When you want to… | Use |
-| --- | --- |
-| Browse skills | `/skill` |
-| Find a procedure by topic | `/skill search handoff` |
-| Inspect its saved instructions | `/skill view handoff-digest` |
+| When you want to…                                    | Use                                                  |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| Browse skills                                        | `/skill`                                             |
+| Find a procedure by topic                            | `/skill search handoff`                              |
+| Inspect its saved instructions                       | `/skill view handoff-digest`                         |
 | Use a skill whose name also names a built-in command | `/skill use handoff-digest` followed by your request |
-| Refresh the picker after publishing or renaming | `/reload-skills` |
-| Check for command-name conflicts | `/harness` |
+| Refresh the picker after publishing or renaming      | `/reload-skills`                                     |
+| Check for command-name conflicts                     | `/harness`                                           |
 
 ### Import a bundle
 
@@ -63,50 +63,50 @@ When an agent run takes at least two rounds or at least two tool calls, Zephyrus
 
 ## Terminology
 
-| Term | Meaning |
-| --- | --- |
-| Skill | One `SKILL.md` bundle under `data/skills/<category>/<name>/`. |
-| Bundle | The skill directory: `SKILL.md` plus optional `references/`, `templates/`, and other text assets. |
-| Catalog | The in-process, immutable snapshot of parsed skill metadata. |
-| Catalog revision | A token in `data/skills/_catalog_revision` that tells every worker the catalog changed. |
-| Metadata | `name`, `description`, `category`, `status`, `platforms`, `requires_toolsets`, and related frontmatter fields. |
-| Procedure | The ordered steps in the `## Procedure` section. |
-| Reference | A relative file inside the bundle, read on demand. |
-| Eligible | A skill the caller may see and load: owner match, publication rule, platform, and toolset gates. |
-| Suggestion | A bounded metadata line shown to the model for automatic discovery. |
-| Match | A skill surfaced in a prompt. Counted separately from a use. |
-| Use | A skill procedure or reference actually opened or invoked. |
-| Draft | A skill that is not published. User drafts are excluded from automatic discovery; teacher-escalation drafts are included and labelled. |
-| Teacher-escalation draft | A draft written by the teacher loop after a failed student run. Included as unverified guidance. |
-| Reader | The read-only `skill` tool and bounded suggestion path behind the rollout switch. |
-| Audit | The test → judge → fix → retry → demote pipeline. It never deletes a skill. |
-| Legacy entry | A row from the old `data/skills.json` file, surfaced read-only. |
+| Term                     | Meaning                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Skill                    | One `SKILL.md` bundle under `data/skills/<category>/<name>/`.                                                                          |
+| Bundle                   | The skill directory: `SKILL.md` plus optional `references/`, `templates/`, and other text assets.                                      |
+| Catalog                  | The in-process, immutable snapshot of parsed skill metadata.                                                                           |
+| Catalog revision         | A token in `data/skills/_catalog_revision` that tells every worker the catalog changed.                                                |
+| Metadata                 | `name`, `description`, `category`, `status`, `platforms`, `requires_toolsets`, and related frontmatter fields.                         |
+| Procedure                | The ordered steps in the `## Procedure` section.                                                                                       |
+| Reference                | A relative file inside the bundle, read on demand.                                                                                     |
+| Eligible                 | A skill the caller may see and load: owner match, publication rule, platform, and toolset gates.                                       |
+| Suggestion               | A bounded metadata line shown to the model for automatic discovery.                                                                    |
+| Match                    | A skill surfaced in a prompt. Counted separately from a use.                                                                           |
+| Use                      | A skill procedure or reference actually opened or invoked.                                                                             |
+| Draft                    | A skill that is not published. User drafts are excluded from automatic discovery; teacher-escalation drafts are included and labelled. |
+| Teacher-escalation draft | A draft written by the teacher loop after a failed student run. Included as unverified guidance.                                       |
+| Reader                   | The read-only `skill` tool and bounded suggestion path behind the rollout switch.                                                      |
+| Audit                    | The test → judge → fix → retry → demote pipeline. It never deletes a skill.                                                            |
+| Legacy entry             | A row from the old `data/skills.json` file, surfaced read-only.                                                                        |
 
 ## Core capabilities
 
-| Capability | Status | Description |
-| --- | --- | --- |
-| Disk-backed `SKILL.md` storage | Implemented | `SkillsManager` reads and writes `data/skills/<category>/<name>/SKILL.md`. |
-| Structured format | Implemented | Frontmatter plus `When to Use`, `Procedure`, `Pitfalls`, and `Verification` sections. |
-| Metadata catalog cache | Implemented | One immutable snapshot per process and data root, rebuilt on revision changes or a 30-second disk check. |
-| Incremental refresh | Implemented | Direct edits reparse only changed files; unchanged entries are reused. |
-| Owner isolation | Implemented | Reads, writes, listings, and usage counters are scoped by owner. An absent owner fails closed in authenticated deployments. |
-| Legacy JSON fallback | Implemented | `data/skills.json` entries load as read-only skills. |
-| Relevance ranking | Implemented | Jaccard token match with tag, description, confidence, and usage boosts. |
-| Platform and toolset gating | Implemented | `platforms`, `requires_toolsets`, and `fallback_for_toolsets` filter eligibility. |
-| Bounded suggestions | Implemented | At most six descriptions inside 2 KiB UTF-8, with a draft badge. |
-| Read-only reader tool | Implemented | `skill` supports `search`, `load`, and `reference` with bounded output. |
-| Explicit slash invocation | Implemented | `/skill` picker and `/skill use` deliver the exact selected procedure. |
-| GitHub bundle import | Implemented | GitHub and skills.sh links, size limits, path confinement, and a 20-minute cap. |
-| Auto-extraction | Implemented | Complex agent runs can produce a reusable skill. |
-| Dedup at creation | Implemented | Near-identical LLM-authored skills are not duplicated. |
-| Skill test | Implemented | Background agent run plus LLM judge, with confidence updates. |
-| Bulk audit | Implemented | Test, self-edit, teacher escalation, publish or demote. |
-| Necessity and redundancy flags | Implemented | Advisory only; never deletes a skill. |
-| Usage accounting | Implemented | SQLite counters for matches and uses, mirrored to `_usage.json`. |
-| Built-in tool overrides | Implemented | Admin can edit the instruction block for a native tool. |
-| Backup and restore | Implemented | Skills are exported and imported with owner metadata. |
-| Account rename sync | Implemented | Renaming a user updates `owner:` in `SKILL.md` files and moves usage keys. |
+| Capability                     | Status      | Description                                                                                                                 |
+| ------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Disk-backed `SKILL.md` storage | Implemented | `SkillsManager` reads and writes `data/skills/<category>/<name>/SKILL.md`.                                                  |
+| Structured format              | Implemented | Frontmatter plus `When to Use`, `Procedure`, `Pitfalls`, and `Verification` sections.                                       |
+| Metadata catalog cache         | Implemented | One immutable snapshot per process and data root, rebuilt on revision changes or a 30-second disk check.                    |
+| Incremental refresh            | Implemented | Direct edits reparse only changed files; unchanged entries are reused.                                                      |
+| Owner isolation                | Implemented | Reads, writes, listings, and usage counters are scoped by owner. An absent owner fails closed in authenticated deployments. |
+| Legacy JSON fallback           | Implemented | `data/skills.json` entries load as read-only skills.                                                                        |
+| Relevance ranking              | Implemented | Jaccard token match with tag, description, confidence, and usage boosts.                                                    |
+| Platform and toolset gating    | Implemented | `platforms`, `requires_toolsets`, and `fallback_for_toolsets` filter eligibility.                                           |
+| Bounded suggestions            | Implemented | At most six descriptions inside 2 KiB UTF-8, with a draft badge.                                                            |
+| Read-only reader tool          | Implemented | `skill` supports `search`, `load`, and `reference` with bounded output.                                                     |
+| Explicit slash invocation      | Implemented | `/skill` picker and `/skill use` deliver the exact selected procedure.                                                      |
+| GitHub bundle import           | Implemented | GitHub and skills.sh links, size limits, path confinement, and a 20-minute cap.                                             |
+| Auto-extraction                | Implemented | Complex agent runs can produce a reusable skill.                                                                            |
+| Dedup at creation              | Implemented | Near-identical LLM-authored skills are not duplicated.                                                                      |
+| Skill test                     | Implemented | Background agent run plus LLM judge, with confidence updates.                                                               |
+| Bulk audit                     | Implemented | Test, self-edit, teacher escalation, publish or demote.                                                                     |
+| Necessity and redundancy flags | Implemented | Advisory only; never deletes a skill.                                                                                       |
+| Usage accounting               | Implemented | SQLite counters for matches and uses, mirrored to `_usage.json`.                                                            |
+| Built-in tool overrides        | Implemented | Admin can edit the instruction block for a native tool.                                                                     |
+| Backup and restore             | Implemented | Skills are exported and imported with owner metadata.                                                                       |
+| Account rename sync            | Implemented | Renaming a user updates `owner:` in `SKILL.md` files and moves usage keys.                                                  |
 
 ## Architecture
 
@@ -126,23 +126,23 @@ Skills separate format, storage, caching, accounting, retrieval, and presentatio
 
 ### Source layout
 
-| Layer | Path |
-| --- | --- |
-| `SKILL.md` parser and writer | `services/memory/skill_format.py` |
-| Catalog cache and bounded rendering | `services/memory/skill_catalog.py` |
-| Storage facade and reader | `services/memory/skills.py` |
-| SQLite usage accounting | `services/memory/skill_usage.py` |
-| GitHub bundle importer | `services/memory/skill_importer.py` |
-| Auto-extraction prompt | `services/memory/skill_extractor.py` |
-| HTTP routes | `routes/skills_routes.py` |
-| Authoring and reader tools | `src/tools/system.py` |
-| Prompt injection and tool selection | `src/agent_loop.py` |
-| Rollout switch | `src/skill_rollout.py` |
-| Brain panel | `static/js/skills.js` |
-| Slash picker | `static/js/skillPicker.js` |
-| Slash commands | `static/js/slashCommands.js` |
-| Preference toggles | `static/js/memory.js` |
-| Brain markup | `static/index.html` |
+| Layer                               | Path                                 |
+| ----------------------------------- | ------------------------------------ |
+| `SKILL.md` parser and writer        | `services/memory/skill_format.py`    |
+| Catalog cache and bounded rendering | `services/memory/skill_catalog.py`   |
+| Storage facade and reader           | `services/memory/skills.py`          |
+| SQLite usage accounting             | `services/memory/skill_usage.py`     |
+| GitHub bundle importer              | `services/memory/skill_importer.py`  |
+| Auto-extraction prompt              | `services/memory/skill_extractor.py` |
+| HTTP routes                         | `routes/skills_routes.py`            |
+| Authoring and reader tools          | `src/tools/system.py`                |
+| Prompt injection and tool selection | `src/agent_loop.py`                  |
+| Rollout switch                      | `src/skill_rollout.py`               |
+| Brain panel                         | `static/js/skills.js`                |
+| Slash picker                        | `static/js/skillPicker.js`           |
+| Slash commands                      | `static/js/slashCommands.js`         |
+| Preference toggles                  | `static/js/memory.js`                |
+| Brain markup                        | `static/index.html`                  |
 
 ### System diagram
 
@@ -260,17 +260,20 @@ sequenceDiagram
     The picker fetches `/api/skills/slash-catalog`. The route merges `load(owner)` with `index_for(owner)` so the picker shows the same eligible names the prompt would allow.
   </Step>
 
-  <Step title="2. Exact resolution">
-    `POST /api/skills/{skill_id}/invoke` rebuilds the eligible name set server-side. A name that is not eligible returns `404`, even if the client still has a stale catalog.
-  </Step>
+<Step title="2. Exact resolution">
+  `POST /api/skills/{skill_id}/invoke` rebuilds the eligible name set server-side. A name
+  that is not eligible returns `404`, even if the client still has a stale catalog.
+</Step>
 
-  <Step title="3. Body read">
-    The route reads the raw `SKILL.md` with the caller's owner. The body is wrapped by `untrusted_context_message("selected skill", md)`.
-  </Step>
+<Step title="3. Body read">
+  The route reads the raw `SKILL.md` with the caller's owner. The body is wrapped by
+  `untrusted_context_message("selected skill", md)`.
+</Step>
 
-  <Step title="4. Usage">
-    A successful invocation records one `use`. The picker's `uses` badge reflects consumption, not suggestions.
-  </Step>
+<Step title="4. Usage">
+  A successful invocation records one `use`. The picker's `uses` badge reflects
+  consumption, not suggestions.
+</Step>
 
   <Step title="5. Agent turn">
     The composed message contains the selected procedure and the user's request. The agent follows it with the tools the turn permits.
@@ -301,21 +304,24 @@ flowchart TD
     `skills_enabled` must be true. When it is false, the loop adds `skill` to the disabled set, suppresses suggestions, and records no matches.
   </Step>
 
-  <Step title="2. Eligibility">
-    `index_for` admits published skills, pre-status legacy entries, and teacher-escalation drafts. It applies the platform gate, `requires_toolsets`, and `fallback_for_toolsets`.
-  </Step>
+<Step title="2. Eligibility">
+  `index_for` admits published skills, pre-status legacy entries, and teacher-escalation
+  drafts. It applies the platform gate, `requires_toolsets`, and `fallback_for_toolsets`.
+</Step>
 
-  <Step title="3. Ranking">
-    `select_for_turn` ranks eligible metadata with the lexical scorer, then keeps deterministic ties by category and name.
-  </Step>
+<Step title="3. Ranking">
+  `select_for_turn` ranks eligible metadata with the lexical scorer, then keeps
+  deterministic ties by category and name.
+</Step>
 
-  <Step title="4. Bounded rendering">
-    `render_bounded_suggestions_with_entries` fits at most six rows inside 2 KiB UTF-8, including the header and draft badges. It returns the rows that actually fit.
-  </Step>
+<Step title="4. Bounded rendering">
+  `render_bounded_suggestions_with_entries` fits at most six rows inside 2 KiB UTF-8,
+  including the header and draft badges. It returns the rows that actually fit.
+</Step>
 
-  <Step title="5. Match accounting">
-    Only the rows that fit are recorded as matches. A miss omits the block entirely.
-  </Step>
+<Step title="5. Match accounting">
+  Only the rows that fit are recorded as matches. A miss omits the block entirely.
+</Step>
 
   <Step title="6. On-demand load">
     The model can call `skill` with `action="load"` to read the procedure, or `action="reference"` to read a bundle file. A truncated load returns `next_offset`.
@@ -348,21 +354,25 @@ sequenceDiagram
     `slugify` converts the title or name to a kebab-case slug, capped at 60 characters.
   </Step>
 
-  <Step title="2. Dedup">
-    For non-user sources, a Jaccard similarity of 0.82 or higher against an existing skill returns the existing entry with `_deduped: true` instead of creating a duplicate.
-  </Step>
+<Step title="2. Dedup">
+  For non-user sources, a Jaccard similarity of 0.82 or higher against an existing skill
+  returns the existing entry with `_deduped: true` instead of creating a duplicate.
+</Step>
 
-  <Step title="3. Reserve">
-    `_reserve_bundle` creates the category directory and appends `-2`, `-3`, and so on if the name is taken.
-  </Step>
+<Step title="3. Reserve">
+  `_reserve_bundle` creates the category directory and appends `-2`, `-3`, and so on if
+  the name is taken.
+</Step>
 
-  <Step title="4. Write">
-    `Skill.to_markdown` emits normalized frontmatter and body sections. `atomic_write_text` writes the file.
-  </Step>
+<Step title="4. Write">
+  `Skill.to_markdown` emits normalized frontmatter and body sections. `atomic_write_text`
+  writes the file.
+</Step>
 
-  <Step title="5. Publish revision">
-    `catalog.bump_revision()` runs after the write completes, so an acknowledged create is visible to every worker.
-  </Step>
+<Step title="5. Publish revision">
+  `catalog.bump_revision()` runs after the write completes, so an acknowledged create is
+  visible to every worker.
+</Step>
 
   <Step title="6. Event">
     The route fires `skill_added`, which the audit pipeline can consume.
@@ -392,22 +402,22 @@ created: 2026-12-04T10:00:00Z
 ---
 ```
 
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `name` | string | Slug and directory name. |
-| `description` | string | One-line summary shown in suggestions and the picker. |
-| `version` | string | Free-form version. |
-| `category` | string | Grouping used by the UI and index. |
-| `tags` | list | Ranking boost and search terms. |
-| `platforms` | list | Eligible platforms. Empty means all. |
-| `requires_toolsets` | list | Tool names that must all be active. |
-| `fallback_for_toolsets` | list | Hide when any listed tool is active. |
-| `status` | `draft` or `published` | Publication state. |
-| `confidence` | 0.0–1.0 | Audit and injection signal. |
-| `source` | string | `user`, `learned`, `taught`, `imported`, or `teacher-escalation`. |
-| `teacher_model` | string or null | Model that wrote a teacher draft. |
-| `owner` | string or null | Owner scope. Blank in single-user mode. |
-| `created` | ISO-8601 | Creation timestamp. |
+| Field                   | Type                   | Meaning                                                           |
+| ----------------------- | ---------------------- | ----------------------------------------------------------------- |
+| `name`                  | string                 | Slug and directory name.                                          |
+| `description`           | string                 | One-line summary shown in suggestions and the picker.             |
+| `version`               | string                 | Free-form version.                                                |
+| `category`              | string                 | Grouping used by the UI and index.                                |
+| `tags`                  | list                   | Ranking boost and search terms.                                   |
+| `platforms`             | list                   | Eligible platforms. Empty means all.                              |
+| `requires_toolsets`     | list                   | Tool names that must all be active.                               |
+| `fallback_for_toolsets` | list                   | Hide when any listed tool is active.                              |
+| `status`                | `draft` or `published` | Publication state.                                                |
+| `confidence`            | 0.0–1.0                | Audit and injection signal.                                       |
+| `source`                | string                 | `user`, `learned`, `taught`, `imported`, or `teacher-escalation`. |
+| `teacher_model`         | string or null         | Model that wrote a teacher draft.                                 |
+| `owner`                 | string or null         | Owner scope. Blank in single-user mode.                           |
+| `created`               | ISO-8601               | Creation timestamp.                                               |
 
 The parser accepts a small YAML subset: scalar `key: value`, inline lists `[a, b]`, and block lists with `-`. It does not require PyYAML.
 
@@ -552,22 +562,22 @@ if uses > 0: score *= 1.05
 
 ### Bounded suggestions
 
-| Limit | Value | Effect |
-| --- | --- | --- |
-| `MAX_SUGGESTIONS` | 6 | Maximum rows in the suggestion block. |
-| `MAX_SUGGESTION_BYTES` | 2048 | Maximum UTF-8 bytes, including the header and draft badges. |
-| `skill_max_injected` | 3 (default) | User preference; clamped to 0–6. `0` disables suggestions. |
+| Limit                  | Value       | Effect                                                      |
+| ---------------------- | ----------- | ----------------------------------------------------------- |
+| `MAX_SUGGESTIONS`      | 6           | Maximum rows in the suggestion block.                       |
+| `MAX_SUGGESTION_BYTES` | 2048        | Maximum UTF-8 bytes, including the header and draft badges. |
+| `skill_max_injected`   | 3 (default) | User preference; clamped to 0–6. `0` disables suggestions.  |
 
 The renderer counts the header bytes first, then fits each row's prefix, description, and suffix. A row that cannot fit stops the block. A miss returns an empty string, so the caller omits the section entirely.
 
 ### Reader limits
 
-| Limit | Value |
-| --- | --- |
-| `SKILL_READ_MAX_CHARS` | 16,000 characters per load |
-| `SKILL_SEARCH_MAX_ITEMS` | 6 search results |
-| Reference list | 20 names |
-| Reference read | Same 16,000-character cap |
+| Limit                    | Value                      |
+| ------------------------ | -------------------------- |
+| `SKILL_READ_MAX_CHARS`   | 16,000 characters per load |
+| `SKILL_SEARCH_MAX_ITEMS` | 6 search results           |
+| Reference list           | 20 names                   |
+| Reference read           | Same 16,000-character cap  |
 
 A truncated load returns `offset`, `limit`, `total_chars`, `truncated`, and `next_offset`. The caller continues with `offset=next_offset`.
 
@@ -586,38 +596,38 @@ The Skills tab lives in the Brain modal. It provides:
 
 ### Slash commands
 
-| Command | Purpose |
-| --- | --- |
-| `/skill` | Open the picker. |
-| `/skill search <query>` | Search the eligible catalog. |
-| `/skill view <name>` | Print the raw `SKILL.md`. |
-| `/skill use <name> <request>` | Invoke a skill whose name collides with a built-in command. |
-| `/reload-skills` | Refresh the slash catalog. |
-| `/harness` | Show skill count, command conflicts, verifier state, and MCP status. |
+| Command                       | Purpose                                                              |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `/skill`                      | Open the picker.                                                     |
+| `/skill search <query>`       | Search the eligible catalog.                                         |
+| `/skill view <name>`          | Print the raw `SKILL.md`.                                            |
+| `/skill use <name> <request>` | Invoke a skill whose name collides with a built-in command.          |
+| `/reload-skills`              | Refresh the slash catalog.                                           |
+| `/harness`                    | Show skill count, command conflicts, verifier state, and MCP status. |
 
 ### Agent tools
 
 `manage_skills` is the authoring path:
 
-| Action | Purpose |
-| --- | --- |
+| Action           | Purpose                           |
+| ---------------- | --------------------------------- |
 | `list` / `index` | List published skills and drafts. |
-| `view` | Read an eligible procedure. |
-| `view_ref` | Read a relative bundle file. |
-| `add` | Create a skill. |
-| `edit` | Replace the whole `SKILL.md`. |
-| `patch` | Replace one exact string. |
-| `publish` | Move a draft to published. |
-| `delete` | Remove the bundle. |
-| `search` | Search the eligible catalog. |
+| `view`           | Read an eligible procedure.       |
+| `view_ref`       | Read a relative bundle file.      |
+| `add`            | Create a skill.                   |
+| `edit`           | Replace the whole `SKILL.md`.     |
+| `patch`          | Replace one exact string.         |
+| `publish`        | Move a draft to published.        |
+| `delete`         | Remove the bundle.                |
+| `search`         | Search the eligible catalog.      |
 
 `skill` is the read-only path:
 
-| Action | Purpose |
-| --- | --- |
-| `search` | Search the eligible catalog, bounded to six. |
-| `load` | Read a procedure, with `offset`/`limit`. |
-| `reference` | Read a relative bundle file. |
+| Action      | Purpose                                      |
+| ----------- | -------------------------------------------- |
+| `search`    | Search the eligible catalog, bounded to six. |
+| `load`      | Read a procedure, with `offset`/`limit`.     |
+| `reference` | Read a relative bundle file.                 |
 
 `skill` never writes, publishes, edits, or deletes. It is allowed in plan mode; `manage_skills` is not.
 
@@ -625,29 +635,29 @@ The Skills tab lives in the Brain modal. It provides:
 
 The routes file exposes 21 endpoints under `/api/skills`.
 
-| Method | Endpoint | Purpose | Access |
-| --- | --- | --- | --- |
-| `GET` | `/api/skills` | List the caller's skills. | Authenticated |
-| `GET` | `/api/skills/index` | Lightweight prompt index. | Authenticated |
-| `GET` | `/api/skills/slash-catalog` | Slash picker rows. | Authenticated |
-| `GET` | `/api/skills/builtin` | Built-in tool descriptions. | Authenticated |
-| `GET` | `/api/skills/builtin/{name}` | One built-in tool block. | Authenticated |
-| `PUT` | `/api/skills/builtin/{name}` | Save an admin override. | Admin |
-| `DELETE` | `/api/skills/builtin/{name}` | Reset an override. | Admin |
-| `POST` | `/api/skills/import-from-url` | Import a GitHub bundle. | Admin |
-| `POST` | `/api/skills/add` | Create a skill. | Authenticated |
-| `POST` | `/api/skills/{id}/invoke` | Build a slash invocation message. | Owner |
-| `GET` | `/api/skills/{id}` | Read one skill row. | Owner |
-| `GET` | `/api/skills/{id}/markdown` | Read the raw `SKILL.md`. | Owner |
-| `POST` | `/api/skills/{id}/test` | Start a background test. | Owner |
-| `GET` | `/api/skills/{id}/test-status` | Poll the test. | Owner |
-| `POST` | `/api/skills/audit-all` | Start a bulk audit. | Owner |
-| `GET` | `/api/skills/audit-all/status` | Poll the audit. | Owner |
-| `POST` | `/api/skills/audit-all/cancel` | Cancel the audit. | Owner |
-| `POST` | `/api/skills/{id}/markdown` | Replace the raw `SKILL.md`. | Owner |
-| `PUT` | `/api/skills/{id}` | Update fields. | Owner |
-| `DELETE` | `/api/skills/{id}` | Delete the bundle. | Owner |
-| `POST` | `/api/skills/search` | Relevance search. | Authenticated |
+| Method   | Endpoint                       | Purpose                           | Access        |
+| -------- | ------------------------------ | --------------------------------- | ------------- |
+| `GET`    | `/api/skills`                  | List the caller's skills.         | Authenticated |
+| `GET`    | `/api/skills/index`            | Lightweight prompt index.         | Authenticated |
+| `GET`    | `/api/skills/slash-catalog`    | Slash picker rows.                | Authenticated |
+| `GET`    | `/api/skills/builtin`          | Built-in tool descriptions.       | Authenticated |
+| `GET`    | `/api/skills/builtin/{name}`   | One built-in tool block.          | Authenticated |
+| `PUT`    | `/api/skills/builtin/{name}`   | Save an admin override.           | Admin         |
+| `DELETE` | `/api/skills/builtin/{name}`   | Reset an override.                | Admin         |
+| `POST`   | `/api/skills/import-from-url`  | Import a GitHub bundle.           | Admin         |
+| `POST`   | `/api/skills/add`              | Create a skill.                   | Authenticated |
+| `POST`   | `/api/skills/{id}/invoke`      | Build a slash invocation message. | Owner         |
+| `GET`    | `/api/skills/{id}`             | Read one skill row.               | Owner         |
+| `GET`    | `/api/skills/{id}/markdown`    | Read the raw `SKILL.md`.          | Owner         |
+| `POST`   | `/api/skills/{id}/test`        | Start a background test.          | Owner         |
+| `GET`    | `/api/skills/{id}/test-status` | Poll the test.                    | Owner         |
+| `POST`   | `/api/skills/audit-all`        | Start a bulk audit.               | Owner         |
+| `GET`    | `/api/skills/audit-all/status` | Poll the audit.                   | Owner         |
+| `POST`   | `/api/skills/audit-all/cancel` | Cancel the audit.                 | Owner         |
+| `POST`   | `/api/skills/{id}/markdown`    | Replace the raw `SKILL.md`.       | Owner         |
+| `PUT`    | `/api/skills/{id}`             | Update fields.                    | Owner         |
+| `DELETE` | `/api/skills/{id}`             | Delete the bundle.                | Owner         |
+| `POST`   | `/api/skills/search`           | Relevance search.                 | Authenticated |
 
 #### Invoke a skill
 
@@ -704,44 +714,45 @@ It sends the last 12 messages to the model with a 30-second timeout. The model r
 
 ## Prompt and tool contracts
 
-| Surface | Contract |
-| --- | --- |
-| Legacy index | `## Available skills` with one line per skill and a `(draft)` badge for teacher drafts. |
-| Bounded suggestions | `## Suggested skills` plus up to six `` `name` — description `` rows inside 2 KiB. |
-| Reader load | `{name, results, offset, limit, total_chars, truncated, next_offset}`. |
-| Reader search | `{skills: [{name, description, category, status}], count}`. |
-| Reader reference | Same bounded shape as a load. |
-| `manage_skills view` | Bounded procedure text plus pagination fields. |
-| `manage_skills add` | Returns the exact stored name; storage may normalize or dedupe it. |
-| Slash invocation | An untrusted reference message ending with `Request: ...`. |
+| Surface              | Contract                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| Legacy index         | `## Available skills` with one line per skill and a `(draft)` badge for teacher drafts. |
+| Bounded suggestions  | `## Suggested skills` plus up to six `` `name` — description `` rows inside 2 KiB.      |
+| Reader load          | `{name, results, offset, limit, total_chars, truncated, next_offset}`.                  |
+| Reader search        | `{skills: [{name, description, category, status}], count}`.                             |
+| Reader reference     | Same bounded shape as a load.                                                           |
+| `manage_skills view` | Bounded procedure text plus pagination fields.                                          |
+| `manage_skills add`  | Returns the exact stored name; storage may normalize or dedupe it.                      |
+| Slash invocation     | An untrusted reference message ending with `Request: ...`.                              |
 
 <Callout title="Draft labels" type="info">
-  Teacher-escalation drafts are labelled `(draft)` and described as unverified guidance. The prompt no longer calls them authoritative or proven.
+  Teacher-escalation drafts are labelled `(draft)` and described as unverified guidance.
+  The prompt no longer calls them authoritative or proven.
 </Callout>
 
 ## Configuration
 
 Settings live in `data/settings.json`. Per-user preferences live in the user preferences store.
 
-| Key | Type | Default | Description |
-| --- | --- | --- | --- |
-| `skill_autosave_min_confidence` | number | `0.85` | Minimum confidence for an auto-written draft to be injected. |
-| `skill_max_injected` | integer | `3` | Default maximum suggestions per request. |
-| `skill_reader_enabled` | boolean | `false` | Persisted rollout switch for bounded suggestions and the reader. Read with a default, so it may not appear in `DEFAULT_SETTINGS` until saved. |
-| `builtin_tool_overrides` | object | `{}` | Admin overrides for native tool instruction blocks. |
+| Key                             | Type    | Default | Description                                                                                                                                   |
+| ------------------------------- | ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skill_autosave_min_confidence` | number  | `0.85`  | Minimum confidence for an auto-written draft to be injected.                                                                                  |
+| `skill_max_injected`            | integer | `3`     | Default maximum suggestions per request.                                                                                                      |
+| `skill_reader_enabled`          | boolean | `false` | Persisted rollout switch for bounded suggestions and the reader. Read with a default, so it may not appear in `DEFAULT_SETTINGS` until saved. |
+| `builtin_tool_overrides`        | object  | `{}`    | Admin overrides for native tool instruction blocks.                                                                                           |
 
-| Preference | Type | Default | Description |
-| --- | --- | --- | --- |
-| `skills_enabled` | boolean | `true` | Master switch for skill context. |
-| `auto_skills` | boolean | `true` | Allow auto-extraction from agent runs. |
-| `auto_approve_skills` | boolean | `true` | Publish passing skills automatically. |
-| `skill_max_injected` | integer | `3` | Per-user suggestion cap, clamped to 0–6. |
-| `skill_min_confidence` | number | inherits `skill_autosave_min_confidence` | Per-user injection floor. |
+| Preference             | Type    | Default                                  | Description                              |
+| ---------------------- | ------- | ---------------------------------------- | ---------------------------------------- |
+| `skills_enabled`       | boolean | `true`                                   | Master switch for skill context.         |
+| `auto_skills`          | boolean | `true`                                   | Allow auto-extraction from agent runs.   |
+| `auto_approve_skills`  | boolean | `true`                                   | Publish passing skills automatically.    |
+| `skill_max_injected`   | integer | `3`                                      | Per-user suggestion cap, clamped to 0–6. |
+| `skill_min_confidence` | number  | inherits `skill_autosave_min_confidence` | Per-user injection floor.                |
 
 Environment:
 
-| Variable | Values | Effect |
-| --- | --- | --- |
+| Variable                | Values                               | Effect                            |
+| ----------------------- | ------------------------------------ | --------------------------------- |
 | `ZEPHYRUS_SKILL_READER` | `1`/`true`/`on` or `0`/`false`/`off` | Overrides `skill_reader_enabled`. |
 
 ### Rollout behavior
@@ -828,30 +839,30 @@ Skill names, descriptions, and procedures are user-editable. Three rules limit t
 
 ## Performance and tuning
 
-| Cost | Mitigation |
-| --- | --- |
-| Directory walk and Markdown parse | Catalog snapshot with a 30-second refresh and incremental reparse. |
-| Prompt growth | Six suggestions inside 2 KiB; full bodies load on demand. |
-| Body reads | Only on explicit view, invoke, load, or reference. |
-| Usage writes | One SQLite upsert per use; matches batch into one transaction. |
-| Large libraries | Ranking is lexical and bounded; the reader search caps at six. |
-| Import | Worker thread, per-file timeouts, and a 20-minute overall cap. |
-| Audit | Sequential background job; one model call per test plus judge and optional fixer. |
+| Cost                              | Mitigation                                                                        |
+| --------------------------------- | --------------------------------------------------------------------------------- |
+| Directory walk and Markdown parse | Catalog snapshot with a 30-second refresh and incremental reparse.                |
+| Prompt growth                     | Six suggestions inside 2 KiB; full bodies load on demand.                         |
+| Body reads                        | Only on explicit view, invoke, load, or reference.                                |
+| Usage writes                      | One SQLite upsert per use; matches batch into one transaction.                    |
+| Large libraries                   | Ranking is lexical and bounded; the reader search caps at six.                    |
+| Import                            | Worker thread, per-file timeouts, and a 20-minute overall cap.                    |
+| Audit                             | Sequential background job; one model call per test plus judge and optional fixer. |
 
 <Callout title="Large libraries" type="tip">
-  A 500-skill library should not paste 500 descriptions into the prompt. Keep the
-  reader rollout on, set **Max skills per request** to 3–6, and let the model load
-  the one procedure it needs.
+  A 500-skill library should not paste 500 descriptions into the prompt. Keep the reader
+  rollout on, set **Max skills per request** to 3–6, and let the model load the one
+  procedure it needs.
 </Callout>
 
-| Symptom | Adjustment |
-| --- | --- |
-| Prompt is large | Lower `skill_max_injected` or enable the reader rollout. |
-| A skill never appears | Check publication, owner, platform, and `requires_toolsets`. |
-| Suggestions are noisy | Raise `skill_min_confidence` or narrow tags and `when_to_use`. |
-| A skill is too broad | Use the audit's retrieval-precision pass or edit the metadata. |
-| Import times out | The route caps at 20 minutes; check GitHub rate limits and bundle size. |
-| Audit keeps demoting | Improve the procedure or configure a stronger teacher model. |
+| Symptom               | Adjustment                                                              |
+| --------------------- | ----------------------------------------------------------------------- |
+| Prompt is large       | Lower `skill_max_injected` or enable the reader rollout.                |
+| A skill never appears | Check publication, owner, platform, and `requires_toolsets`.            |
+| Suggestions are noisy | Raise `skill_min_confidence` or narrow tags and `when_to_use`.          |
+| A skill is too broad  | Use the audit's retrieval-precision pass or edit the metadata.          |
+| Import times out      | The route caps at 20 minutes; check GitHub rate limits and bundle size. |
+| Audit keeps demoting  | Improve the procedure or configure a stronger teacher model.            |
 
 ## Extending the subsystem
 
