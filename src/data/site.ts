@@ -9,7 +9,7 @@ export const siteConfig = {
     "Zephyrus is a local-first AI harness that unites agents, memory, RAG, research, email and tools in one self-hosted FastAPI workspace.",
   shortDescription: "A self-hosted AI workspace for agents, memory and research.",
   version: "1.0.1",
-  license: "AGPL-3.0",
+  license: "MIT",
   copyrightYear: 2026,
   tagline: "Think · Explore · Create · Beyond",
   url: siteUrl,
@@ -18,7 +18,6 @@ export const siteConfig = {
   releases: "https://github.com/yash-dev007/Zephyrus/releases",
   issues: "https://github.com/yash-dev007/Zephyrus/issues",
   readme: "https://github.com/yash-dev007/Zephyrus/blob/main/README.md",
-  roadmap: "https://github.com/yash-dev007/Zephyrus/blob/main/ROADMAP.md",
   security: "https://github.com/yash-dev007/Zephyrus/blob/main/SECURITY.md",
   licenseUrl: "https://github.com/yash-dev007/Zephyrus/blob/main/LICENSE",
   contributing: "https://github.com/yash-dev007/Zephyrus/blob/main/CONTRIBUTING.md",
@@ -28,7 +27,7 @@ export const siteConfig = {
   providerSuffix: "+",
 } as const;
 
-export type SectionId = "home" | "manifesto" | "trust";
+export type SectionId = "home" | "manifesto" | "workspace";
 
 export type NavItem =
   | {
@@ -60,7 +59,13 @@ export const navItems: ReadonlyArray<NavItem> = [
     kind: "section",
     sectionId: "manifesto",
   },
-  { key: "trust", label: "Modules", href: "#trust", kind: "section", sectionId: "trust" },
+  {
+    key: "workspace",
+    label: "Workspace",
+    href: "#workspace",
+    kind: "section",
+    sectionId: "workspace",
+  },
   { key: "docs", label: "Docs", href: siteConfig.docs, kind: "route" },
 ];
 
@@ -76,15 +81,6 @@ export type IconName =
   | "documents"
   | "tools"
   | "cookbook";
-
-export const heroMarks: ReadonlyArray<{ label: string; icon: IconName }> = [
-  { label: "Chat", icon: "chat" },
-  { label: "Memory", icon: "memory" },
-  { label: "Research", icon: "research" },
-  { label: "Email", icon: "email" },
-  { label: "Calendar", icon: "calendar" },
-  { label: "Cookbook", icon: "cookbook" },
-];
 
 export const moduleHighlights: ReadonlyArray<{ label: string; icon: IconName }> = [
   { label: "Chat", icon: "chat" },
@@ -103,16 +99,16 @@ export const localRuntimes = [
   "SGLang",
   "llama.cpp",
   "LM Studio",
-  "Any endpoint",
 ] as const;
 
 export const cloudProviders =
-  "Plus Anthropic, Gemini, Groq, xAI, OpenRouter, OpenAI and DeepSeek.";
+  "Options include Anthropic, Gemini, Groq, xAI, OpenRouter, OpenAI and DeepSeek.";
 
 export const quickstartCommands = [
   "git clone https://github.com/yash-dev007/Zephyrus",
-  "cd zephyrus && cp .env.example .env",
+  "cd Zephyrus && cp .env.example .env",
   "docker compose up -d --build",
+  "docker compose logs zephyrus",
 ] as const;
 
 export const quickstartUrl = "http://localhost:7000";
@@ -135,14 +131,14 @@ export const footerColumns: ReadonlyArray<FooterColumn> = [
       { label: "Overview", href: "#manifesto" },
       { label: "Modules", href: "#trust" },
       { label: "Releases", href: siteConfig.releases, external: true },
-      { label: "Setup guide", href: siteConfig.docs },
+      { label: "Setup guide", href: "/docs/getting-started/" },
     ],
   },
   {
     title: "Resources",
     links: [
       { label: "README", href: siteConfig.readme, external: true },
-      { label: "Roadmap", href: siteConfig.roadmap, external: true },
+      { label: "Model providers", href: "/docs/providers/" },
       { label: "Security", href: siteConfig.security, external: true },
       { label: "License", href: siteConfig.licenseUrl, external: true },
     ],
@@ -159,9 +155,8 @@ export const footerColumns: ReadonlyArray<FooterColumn> = [
 ];
 
 export const statementLines = [
-  ["Zephyrus", "is", "a", "self-hosted", "AI", "harness"],
-  ["that", "unites", "agents,", "memory,", "research,"],
-  ["tools", "and", "models", "in", "one", "workspace."],
-  ["Your", "data", "stays", "home.", "Your", "models"],
-  ["stay", "yours.", "Your", "agents", "stay", "on", "task."],
+  ["Run", "AI", "on", "your", "own", "desktop."],
+  ["Ask", "questions", "about", "your", "files,"],
+  ["review", "code", "changes", "and", "trace"],
+  ["research", "back", "to", "its", "sources."],
 ] as const;

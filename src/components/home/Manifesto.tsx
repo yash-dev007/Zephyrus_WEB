@@ -2,6 +2,7 @@
 
 import { Fragment, useRef } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
+import { DesktopPreview } from "@/components/home/DesktopPreview";
 import { Reveal } from "@/components/ui/Reveal";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { statementLines } from "@/data/site";
@@ -57,16 +58,24 @@ export function Manifesto() {
                   </span>
                 </Fragment>
               );
-            })}
+            })}{" "}
           </span>
         ))}
       </p>
 
-      <Reveal as="p" className="subline" distance={18}>
-        One FastAPI server, sixteen integrated modules, and thirteen model providers.
-        <br className="desk-br" />
-        <em>Built for local-first work.</em>
+      <Reveal as="p" className="subline" step={1}>
+        Use a local model or connect a hosted one.
+        <br className="desk-br" /> <em>Built for local-first work.</em>
       </Reveal>
+      <Reveal className="intro-actions" step={2}>
+        <a href="#setup" className="footer-btn primary">
+          Get started
+        </a>
+        <a href="#workspace" className="footer-btn ghost">
+          Explore workflows
+        </a>
+      </Reveal>
+      <DesktopPreview />
     </section>
   );
 }

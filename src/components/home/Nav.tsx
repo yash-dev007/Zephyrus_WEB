@@ -36,8 +36,8 @@ export function Nav() {
     const navRect = nav.getBoundingClientRect();
     const linkRect = link.getBoundingClientRect();
     setPill({
-      x: linkRect.left - navRect.left,
-      y: linkRect.top - navRect.top,
+      x: linkRect.left - navRect.left - nav.clientLeft,
+      y: linkRect.top - navRect.top - nav.clientTop,
       width: linkRect.width,
       height: linkRect.height,
     });

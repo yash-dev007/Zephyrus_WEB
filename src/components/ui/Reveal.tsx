@@ -5,32 +5,30 @@ import {
   type ComponentPropsWithoutRef,
   type ElementType,
   type ReactNode,
+  type CSSProperties,
 } from "react";
 import { useReveal } from "@/hooks/useReveal";
 
 type RevealProps<T extends ElementType> = {
   as?: T;
-  delay?: number;
-  distance?: number;
+  step?: number;
   className?: string;
   children?: ReactNode;
 } & Omit<ComponentPropsWithoutRef<T>, "as" | "className" | "children">;
 
-/**
- * Applies the shared scroll-reveal state to any element. The hidden state is
- * CSS-only and gated behind the `js` class, so the content is always visible
- * when scripting or motion is unavailable.
- */
 export function Reveal<T extends ElementType = "div">({
   as,
-  delay,
-  distance,
+  step = 0,
   className,
   children,
   ...rest
 }: RevealProps<T>) {
-  const { ref, ...reveal } = useReveal<HTMLElement>({ delay, distance });
+  const ref = useReveal();
   const Component = (as ?? "div") as ElementType;
 
-  return createElement(Component, { ...rest, ...reveal, ref, className }, children);
+  return createElement(
+    Component,
+    { ...rest, ref, className, style: { "--reveal-step": step } as CSSProperties },
+    children,
+  );
 }

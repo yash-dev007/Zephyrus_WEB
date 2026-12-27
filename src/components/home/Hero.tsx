@@ -1,23 +1,16 @@
 "use client";
 
-import { Fragment, useRef, type CSSProperties, type MouseEvent } from "react";
+import { Fragment, useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 import { Nav } from "@/components/home/Nav";
-import { CountUp } from "@/components/ui/CountUp";
-import { Icon, icons, moduleIcons } from "@/components/ui/Icon";
-import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
+import { Icon, icons } from "@/components/ui/Icon";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { coreStack, heroMarks, siteConfig } from "@/data/site";
-
-function riseStyle(index: number): CSSProperties {
-  return { "--rise-delay": `${360 + index * 55}ms` } as CSSProperties;
-}
+import { coreStack, siteConfig } from "@/data/site";
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
-  const { scrollTo } = useSmoothScroll();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
@@ -25,16 +18,6 @@ export function Hero() {
 
   const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "13%"]);
   const photoScale = useTransform(scrollYProgress, [0, 1], [1.04, 1]);
-
-  const handleSectionLink = (event: MouseEvent<HTMLAnchorElement>, hash: string) => {
-    event.preventDefault();
-    scrollTo(hash);
-    try {
-      window.history.pushState(null, "", hash);
-    } catch {
-      // The scroll itself is the important part.
-    }
-  };
 
   return (
     <section
@@ -111,62 +94,10 @@ export function Hero() {
             <br />
             for agents, memory and research.
           </p>
-          <Link className="book-btn rise" href={siteConfig.docs} style={riseStyle(0)}>
+          <Link className="book-btn rise" href={siteConfig.docs}>
             Read the Docs
             <Icon icon={icons.arrowUp} className="arrow-ne" />
           </Link>
-        </div>
-      </div>
-
-      <div className="hero-stats rise" style={riseStyle(1)}>
-        <div className="stat-card partner-card">
-          <div className="hero-count">
-            <CountUp value={siteConfig.moduleCount} />
-          </div>
-          <div className="stat-kicker">Workspace Modules</div>
-          <div className="partner-marks" role="group" aria-label="Core modules">
-            {heroMarks.map((mark) => (
-              <span className="partner-mark" key={mark.label}>
-                <Icon icon={moduleIcons[mark.icon]} />
-                {mark.label}
-              </span>
-            ))}
-          </div>
-          <a
-            className="book-bar"
-            href="#trust"
-            onClick={(event) => handleSectionLink(event, "#trust")}
-          >
-            Explore modules
-            <Icon icon={icons.arrowUp} className="arrow-ne" />
-          </a>
-        </div>
-
-        <div className="stat-card cap-card">
-          <img
-            src="/assets/img/zephyrus-ui.webp"
-            alt="Zephyrus chat workspace with the prompt bar and model selector"
-            width={1600}
-            height={765}
-            decoding="async"
-          />
-          <div className="cap-top">
-            <span>Self-Hosted</span>
-            <span>· v{siteConfig.version}</span>
-          </div>
-          <div className="cap-bottom">
-            <div className="hero-count">
-              <CountUp
-                value={siteConfig.providerCount}
-                suffix={siteConfig.providerSuffix}
-              />
-            </div>
-            <p>
-              Model providers
-              <br />
-              ready to connect
-            </p>
-          </div>
         </div>
       </div>
     </section>

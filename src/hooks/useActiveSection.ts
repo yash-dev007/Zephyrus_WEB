@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { SectionId } from "@/data/site";
+import { navItems, type SectionId } from "@/data/site";
 
-export const SECTION_IDS = [
-  "home",
-  "manifesto",
-  "trust",
-] as const satisfies ReadonlyArray<SectionId>;
+export const SECTION_IDS = navItems
+  .filter((item) => item.kind === "section")
+  .map((item) => item.sectionId);
 
 export function useActiveSection(initial: SectionId = "home") {
   const [active, setActive] = useState<SectionId>(initial);

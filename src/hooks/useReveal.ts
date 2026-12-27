@@ -1,39 +1,28 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
-import { useInView } from "motion/react";
+import { useEffect, useRef } from "react";
+import { inView } from "motion";
 
-type RevealOptions = {
-  amount?: number;
-  delay?: number;
-  distance?: number;
-};
+export function useReveal() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || !window.IntersectionObserver || node.dataset.revealed) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-/**
- * Scroll-triggered CSS reveal. The hidden state lives in motion.css behind the
- * `js` class, so content stays visible when JavaScript is unavailable.
- */
-export function useReveal<T extends HTMLElement = HTMLElement>({
-  amount = 0.18,
-  delay = 0,
-  distance = 26,
-}: RevealOptions = {}) {
-  const ref = useRef<T>(null);
-  const inView = useInView(ref, {
-    once: true,
-    amount,
-    margin: "0px 0px -8% 0px",
-  });
-
-  const style = {
-    "--reveal-delay": `${delay}ms`,
-    "--reveal-y": `${distance}px`,
-  } as CSSProperties;
-
-  return {
-    ref,
-    "data-reveal": "",
-    "data-revealed": inView ? "" : undefined,
-    style,
-  };
+    const stop = inView(
+      node,
+      () => {
+        node.dataset.revealed = "true";
+      },
+      { amount: 0.1 },
+    );
+    // Only hide content once its observer has been installed.
+    node.dataset.revealed = "pending";
+    return () => {
+      stop();
+      delete node.dataset.revealed;
+    };
+  }, []);
+  return ref;
 }

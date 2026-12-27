@@ -3,12 +3,12 @@ import { Manifesto } from "@/components/home/Manifesto";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { Strip } from "@/components/home/Strip";
 import { Trust } from "@/components/home/Trust";
+import { Workspace, Questions } from "@/components/home/Workspace";
 import { MotionPreferences } from "@/components/providers/MotionPreferences";
-import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 
 export function HomePage() {
   return (
-    <SmoothScrollProvider>
+    <>
       <MotionPreferences />
       <a className="skip-link" href="#manifesto">
         Skip to content
@@ -18,10 +18,12 @@ export function HomePage() {
           <Hero />
           <Strip />
           <Manifesto />
+          <Workspace />
           <Trust />
+          <Questions />
         </main>
         <SiteFooter />
       </div>
-    </SmoothScrollProvider>
+    </>
   );
 }
