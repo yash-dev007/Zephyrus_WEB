@@ -4,7 +4,7 @@ export const siteUrl = (
 
 export const siteConfig = {
   name: "Zephyrus",
-  title: "Zephyrus — Local-first AI harness",
+  title: "Zephyrus | Own your AI workspace",
   description:
     "Zephyrus is a local-first AI harness that unites agents, memory, RAG, research, email and tools in one self-hosted FastAPI workspace.",
   shortDescription: "A self-hosted AI workspace for agents, memory and research.",

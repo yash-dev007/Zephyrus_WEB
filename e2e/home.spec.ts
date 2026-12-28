@@ -71,7 +71,7 @@ test.describe("page content", () => {
   test("renders the hero, story, modules, quickstart and footer", async ({ page }) => {
     await openHome(page);
 
-    await expect(page).toHaveTitle(/Zephyrus\s+—\s+Local-first AI harness/);
+    await expect(page).toHaveTitle(/Zephyrus\s+\|\s+Own your AI workspace/);
     await expect(page.getByRole("heading", { level: 1, name: "Zephyrus" })).toBeVisible();
     await expect(page.locator(".about-copy")).toContainText("A self-hosted AI workspace");
     await expect(page.getByRole("heading", { name: /Own your models/ })).toBeVisible();
@@ -339,7 +339,7 @@ test.describe("metadata and accessibility", () => {
   test("ships indexable metadata and static SEO routes", async ({ page, request }) => {
     await page.goto("/");
 
-    await expect(page).toHaveTitle(/Zephyrus\s+—\s+Local-first AI harness/);
+    await expect(page).toHaveTitle(/Zephyrus\s+\|\s+Own your AI workspace/);
 
     const description = await page
       .locator('meta[name="description"]')
