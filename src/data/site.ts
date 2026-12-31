@@ -22,7 +22,7 @@ export const siteConfig = {
   licenseUrl: "https://github.com/yash-dev007/Zephyrus/blob/main/LICENSE",
   contributing: "https://github.com/yash-dev007/Zephyrus/blob/main/CONTRIBUTING.md",
   credits: "https://github.com/yash-dev007/Zephyrus/blob/main/ACKNOWLEDGMENTS.md",
-  moduleCount: 16,
+  moduleCount: 15,
   providerCount: 13,
   providerSuffix: "+",
 } as const;
@@ -155,8 +155,8 @@ export const footerColumns: ReadonlyArray<FooterColumn> = [
 ];
 
 export const statementLines = [
-  ["Run", "AI", "on", "your", "own", "desktop."],
-  ["Ask", "questions", "about", "your", "files,"],
-  ["review", "code", "changes", "and", "trace"],
-  ["research", "back", "to", "its", "sources."],
+  ["Own", "your", "AI", "stack."],
+  ["Local", "models,", "workspace", "agents,"],
+  ["and", "cited", "research", "—", "self-hosted,"],
+  ["private", "by", "design,", "and", "yours", "to", "run."],
 ] as const;

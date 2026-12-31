@@ -379,8 +379,8 @@ html:not(.js) .nav-slider {
     flex-direction: column;
     padding-bottom: calc(24 * var(--u));
     background-image: image-set(
-      url("/assets/img/topo-dark-836.avif") type("image/avif"),
-      url("/assets/img/topo-dark-836.webp") type("image/webp")
+      url("/assets/img/topo-dark-portrait-1170.avif") type("image/avif"),
+      url("/assets/img/topo-dark-portrait-1170.webp") type("image/webp")
     );
   }
 

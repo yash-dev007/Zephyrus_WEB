@@ -31,7 +31,6 @@ const groups = {
     Gallery: "Organize images in tagged albums.",
     "Image editor": "Remove backgrounds or upscale an image.",
     Cookbook: "Check model fit before a download.",
-    Compare: "Review model outputs side by side.",
   },
 };
 
@@ -91,7 +90,6 @@ export function Trust() {
               </dl>
             </details>
           ))}
-          <Link href="/docs/modules/">Browse the module guides ↗</Link>
         </Reveal>
       </div>
     </section>

@@ -31,16 +31,20 @@ test.describe("page content", () => {
   test("explores desktop captures, modules and installation", async ({ page }) => {
     await openHome(page);
     const preview = page.locator(".desktop-preview");
-    for (const label of ["Chat", "Notes", "Deep Research"]) {
+    for (const [label, width] of [
+      ["Chat", 1917],
+      ["Notes", 1917],
+      ["Deep Research", 1350],
+    ] as const) {
       await preview.getByText(label, { exact: true }).click();
       const screenshot = preview.getByRole("img");
       await expect(screenshot).toHaveAttribute("alt", new RegExp(label));
       await expect
         .poll(() => screenshot.evaluate((img) => (img as HTMLImageElement).naturalWidth))
-        .toBe(1350);
+        .toBe(width);
     }
     await page.locator(".directory summary").first().click();
-    await expect(page.locator(".directory dt")).toHaveCount(16);
+    await expect(page.locator(".directory dt")).toHaveCount(15);
     await expect(page.locator(".directory details[open]")).toContainText(
       "Inspect a project",
     );
@@ -58,10 +62,6 @@ test.describe("page content", () => {
     await expect(tour.getByText("Review the plan before the edit.")).toBeVisible();
     await tour.getByText("Research", { exact: true }).click();
     await expect(tour.getByText("Follow a claim to its source.")).toBeVisible();
-    await expect(tour.locator("input:checked ~ article a")).toHaveAttribute(
-      "href",
-      "/docs/modules/research/",
-    );
     await page.keyboard.press("ArrowRight");
     await expect(tour.getByText("Ask your own files.")).toBeVisible();
     await page.getByText("Do I need Docker?").click();
@@ -291,7 +291,7 @@ test.describe("motion", () => {
     await openHome(page);
 
     await page.locator("#trust").scrollIntoViewIfNeeded();
-    await expect(page.locator(".directory .count")).toHaveText("16");
+    await expect(page.locator(".directory .count")).toHaveText("15");
     await expect(page.locator(".model-choice .count")).toHaveText("13+");
   });
 
@@ -305,7 +305,7 @@ test.describe("motion", () => {
       await expect(
         page.getByRole("heading", { level: 1, name: "Zephyrus" }),
       ).toBeVisible();
-      await expect(page.locator(".directory .count")).toHaveText("16");
+      await expect(page.locator(".directory .count")).toHaveText("15");
       await expect(page.locator(".model-choice .count")).toHaveText("13+");
       await expect(page.locator(".subline")).toHaveCSS("opacity", "1");
       await expect(page.locator(".trust-heading")).toHaveCSS("opacity", "1");

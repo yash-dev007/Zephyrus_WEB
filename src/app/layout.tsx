@@ -28,10 +28,10 @@ const geistPixel = localFont({
   fallback: ["monospace"],
 });
 
-const inter = localFont({
-  src: "../fonts/inter-latin.woff2",
-  variable: "--font-inter",
-  weight: "100 900",
+const zephyrus = localFont({
+  src: "../fonts/ZephyrusRegular.woff2",
+  variable: "--font-zephyrus",
+  weight: "400",
   display: "swap",
   preload: false,
   fallback: ["system-ui", "sans-serif"],
@@ -148,7 +148,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bubbledot.variable} ${geistPixel.variable} ${inter.variable}`}
+      className={`${bubbledot.variable} ${geistPixel.variable} ${zephyrus.variable}`}
       suppressHydrationWarning
     >
       <body>

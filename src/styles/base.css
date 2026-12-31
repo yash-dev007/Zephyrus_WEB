@@ -7,7 +7,7 @@
   --muted: #6f6f6f;
   --display: var(--font-bubbledot), var(--font-geist-pixel), ui-monospace, monospace;
   --ui:
-    var(--font-bubbledot), var(--font-geist-pixel), var(--font-inter), "Segoe UI",
+    var(--font-bubbledot), var(--font-geist-pixel), var(--font-zephyrus), "Segoe UI",
     system-ui, sans-serif;
   --hairline: rgba(255, 255, 255, 0.18);
   --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);

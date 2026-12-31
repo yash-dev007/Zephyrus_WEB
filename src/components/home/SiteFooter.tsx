@@ -14,7 +14,7 @@ import {
 } from "@/data/site";
 
 export function SiteFooter() {
-  const [copyStatus, setCopyStatus] = useState("Copy commands");
+  const [copyStatus, setCopyStatus] = useState("Copy");
   async function copyCommands() {
     try {
       await navigator.clipboard.writeText(quickstartCommands.join("\n"));
@@ -173,13 +173,8 @@ export function SiteFooter() {
           <span>
             © {siteConfig.copyrightYear} {siteConfig.name}
           </span>
-          <span className="footer-status">
-            <span className="footer-dot" aria-hidden="true" />
-            Local-first
-          </span>
           <div className="footer-legal">
             <span>{siteConfig.license}</span>
-            <span>V{siteConfig.version}</span>
             <ExternalLink href={siteConfig.github}>
               GitHub <span aria-hidden="true">↗</span>
             </ExternalLink>

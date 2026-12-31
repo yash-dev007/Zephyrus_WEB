@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import Link from "next/link";
-import { Icon, icons, moduleIcons } from "@/components/ui/Icon";
+import { Icon, moduleIcons } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
 
 const workflows = [
@@ -19,7 +18,6 @@ const workflows = [
       "Reject empty and whitespace-only titles",
       "Run the task editor tests",
     ],
-    guide: "modules/agents",
   },
   {
     name: "Research",
@@ -32,7 +30,6 @@ const workflows = [
       "Check memory requirements",
       "Export a cited HTML report",
     ],
-    guide: "modules/research",
   },
   {
     name: "Documents",
@@ -45,7 +42,6 @@ const workflows = [
       "Compare the launch requirements",
       "Draft a summary for the team",
     ],
-    guide: "modules/chat",
   },
   {
     name: "Memory",
@@ -58,7 +54,6 @@ const workflows = [
       "Group fixes by module",
       "Include links to the original issues",
     ],
-    guide: "modules/memory",
   },
 ] as const;
 
@@ -66,37 +61,30 @@ const questions = [
   [
     "Is Zephyrus free?",
     "Zephyrus is open source under the MIT license. You can run it on your own hardware without a subscription. Hosted models and search services may charge for usage.",
-    "getting-started",
   ],
   [
     "What do I need on my desktop?",
     "You can run the workspace on Windows, macOS or Linux. If you connect to a hosted model or another model server, you do not need a dedicated GPU on your desktop. For local models, memory requirements depend on the model and runtime.",
-    "installation",
   ],
   [
     "Can I work offline?",
     "Once the app, runtime and model are installed, you can chat with a local model offline. Live web research, cloud models and external services need a connection.",
-    "providers",
   ],
   [
     "Can I use a model I already run?",
     "Yes. Connect Ollama, LM Studio or an OpenAI-compatible endpoint in Settings. If you’re choosing a new model, Cookbook can check whether it fits your hardware before you download it.",
-    "providers",
   ],
   [
     "What stays on my machine?",
     "With the default setup, Zephyrus stores workspace data on your server. Local inference keeps model requests local. Hosted providers, web searches and connected tools receive the data you send through them.",
-    "self-hosting",
   ],
   [
     "How do I connect my tools?",
     "Add an MCP server to expose its tools to the agent. Review the tools and permissions before enabling them. For repeatable procedures, you can also import a SKILL.md file.",
-    "mcp-tools",
   ],
   [
     "Do I need Docker?",
     "Docker Compose is the quickest way to start. You can also install Zephyrus with Python 3.11 or later. On first sign-in, change the admin password and connect a model in Settings.",
-    "installation",
   ],
 ];
 
@@ -161,7 +149,7 @@ export function Workspace() {
         <div className="workflow-stage">
           <fieldset className="workflows">
             <legend className="sr-only">Choose a workflow</legend>
-            {workflows.map(({ name, icon, title, copy, prompt, steps, guide }, index) => (
+            {workflows.map(({ name, icon, title, copy, prompt, steps }, index) => (
               <div className="workflow" key={name}>
                 <input
                   className="sr-only"
@@ -190,9 +178,6 @@ export function Workspace() {
                     <div>
                       <h3>{title}</h3>
                       <p>{copy}</p>
-                      <Link href={`/docs/${guide}/`}>
-                        Read the guide <Icon icon={icons.arrowUp} className="arrow-ne" />
-                      </Link>
                     </div>
                   </Reveal>
                   <Reveal className="workflow-scene" step={3}>
@@ -225,12 +210,10 @@ export function Questions() {
         Before you start.
       </Reveal>
       <div>
-        {questions.map(([question, answer, guide], index) => (
+        {questions.map(([question, answer], index) => (
           <Reveal as="details" key={question} step={Math.min(index + 1, 3)}>
             <summary>{question}</summary>
-            <p>
-              {answer} <Link href={`/docs/${guide}/`}>Learn more</Link>
-            </p>
+            <p>{answer}</p>
           </Reveal>
         ))}
       </div>

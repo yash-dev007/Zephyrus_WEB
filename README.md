@@ -10,17 +10,17 @@ tests and a reproducible production build.
 
 ## Stack
 
-| Layer      | Choice                                                          |
-| ---------- | --------------------------------------------------------------- |
-| Framework  | Next.js 16 App Router with `output: "export"`                   |
-| UI         | React 19, bespoke CSS (no utility framework)                    |
-| Language   | TypeScript 6 in `strict` mode                                   |
-| Motion     | Motion 14 for scroll-linked effects, CSS for entrances          |
-| Smoothness | Lenis, automatically disabled for reduced-motion users          |
-| Fonts      | Locally hosted Bubbledot, Geist Pixel and Inter via `next/font` |
-| Icons      | Font Awesome React SVG icons                                    |
-| Testing    | Vitest + Testing Library, Playwright                            |
-| Tooling    | ESLint 9, Prettier 3, Sharp                                     |
+| Layer      | Choice                                                             |
+| ---------- | ------------------------------------------------------------------ |
+| Framework  | Next.js 16 App Router with `output: "export"`                      |
+| UI         | React 19, bespoke CSS (no utility framework)                       |
+| Language   | TypeScript 6 in `strict` mode                                      |
+| Motion     | Motion 14 for scroll-linked effects, CSS for entrances             |
+| Smoothness | Lenis, automatically disabled for reduced-motion users             |
+| Fonts      | Locally hosted Bubbledot, Geist Pixel and Zephyrus via `next/font` |
+| Icons      | Font Awesome React SVG icons                                       |
+| Testing    | Vitest + Testing Library, Playwright                               |
+| Tooling    | ESLint 9, Prettier 3, Sharp                                        |
 
 ## Requirements
 

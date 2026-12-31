@@ -1,7 +1,7 @@
 /* ==========================================================================
    Zephyrus documentation
    A custom Fumadocs shell: black canvas, topo texture, hairline glass panels,
-   pixel display accents and a readable Inter body.
+   pixel display accents and a readable Zephyrus body.
    ========================================================================== */
 
 .docs-shell {
@@ -17,7 +17,7 @@
   --docs-sidebar-w: 288px;
   --docs-toc-w: 232px;
   --docs-pixel: var(--font-geist-pixel), var(--font-bubbledot), ui-monospace, monospace;
-  --docs-body: var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  --docs-body: var(--font-zephyrus), "Segoe UI", system-ui, sans-serif;
 
   position: relative;
   min-height: 100vh;
@@ -174,19 +174,6 @@
 
 .docs-search-trigger-label {
   line-height: 1;
-}
-
-.docs-search-trigger-key {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 5px;
-  border: 1px solid var(--docs-line);
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.04);
-  font-family: var(--docs-body);
-  font-size: 10.5px;
-  color: var(--docs-dim);
 }
 
 .docs-header-link {
@@ -1759,10 +1746,6 @@
     width: 36px;
     justify-content: center;
     padding: 0;
-  }
-
-  .docs-search-trigger-key {
-    display: none;
   }
 
   .docs-page {

@@ -60,7 +60,6 @@ export function DocsHeader({
           >
             <SearchIcon />
             <span className="docs-search-trigger-label">Search</span>
-            <kbd className="docs-search-trigger-key">⌘K</kbd>
           </button>
 
           <a

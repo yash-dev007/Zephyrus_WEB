@@ -234,19 +234,12 @@ html:not(.js) .workflow input:checked + label {
 .workflow-copy p,
 .questions p {
   margin: 22px 0;
-  font: 400 clamp(15px, 1.2vw, 21px)/1.6 var(--font-inter);
+  font: 400 clamp(15px, 1.2vw, 21px)/1.6 var(--font-zephyrus);
   color: #393939;
 }
 .workflow-copy p {
   margin: clamp(12px, 2.4svh, 22px) 0;
   font-size: clamp(15px, min(1.2vw, 2.4svh), 21px);
-}
-
-.workflow a,
-.questions a {
-  font: 550 15px var(--font-inter);
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 
 .workflow-scene {
@@ -291,7 +284,7 @@ html:not(.js) .workflow input:checked + label {
 .workflow-sheet li {
   border-top: 1px solid var(--hairline);
   padding: clamp(6px, 1.2svh, 12px) 0;
-  font: 400 clamp(13px, min(1vw, 1.8svh), 17px)/1.45 var(--font-inter);
+  font: 400 clamp(13px, min(1vw, 1.8svh), 17px)/1.45 var(--font-zephyrus);
 }
 .workflow-sheet li::marker {
   font-family: var(--display);
@@ -333,10 +326,6 @@ html:not(.js) .workflow input:checked + label {
 .questions p {
   color: #bbb;
   margin: 0 5% 28px 0;
-}
-.questions a {
-  color: white;
-  white-space: nowrap;
 }
 
 @media (max-width: 760px) {
@@ -407,7 +396,7 @@ html:not(.js) .workflow input:checked + label {
   margin: 30px 0 clamp(56px, 6vw, 96px);
 }
 .site .footer-btn {
-  font: 550 clamp(14px, 1vw, 17px) var(--font-inter);
+  font: 550 clamp(14px, 1vw, 17px) var(--font-zephyrus);
   min-height: 46px;
   padding-inline: clamp(16px, 1.6vw, 28px);
 }
@@ -425,7 +414,7 @@ html:not(.js) .workflow input:checked + label {
   grid-template-columns: 1fr repeat(3, max-content) 1fr;
   padding: 0;
   border: 0;
-  font: 500 clamp(13px, 1.1vw, 17px)/1.5 var(--font-inter);
+  font: 500 clamp(13px, 1.1vw, 17px)/1.5 var(--font-zephyrus);
 }
 .desktop-preview::before {
   content: "";
@@ -486,14 +475,11 @@ html:not(.js) .workflow input:checked + label {
   margin: 18px 4px 0;
   color: #ccc;
 }
-.preview-option figcaption span {
-  color: #999;
-}
 
 .trust-section {
   width: min(91%, 1540px);
   margin: 0 auto clamp(88px, 10vw, 176px);
-  font: 400 clamp(15px, 1.1vw, 19px)/1.58 var(--font-inter);
+  font: 400 clamp(15px, 1.1vw, 19px)/1.58 var(--font-zephyrus);
 }
 .trust-heading {
   font: 400 clamp(26px, 5.5vw, 88px)/1.08 var(--display);
@@ -576,7 +562,7 @@ html:not(.js) .workflow input:checked + label {
   transform: rotate(45deg);
 }
 .directory summary span {
-  font-family: var(--font-inter);
+  font-family: var(--font-zephyrus);
   display: block;
   color: #484848;
   font-size: 0.79em;
