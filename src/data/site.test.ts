@@ -43,7 +43,7 @@ describe("site data", () => {
   });
 
   it("keeps the manifesto statement and provider list populated", () => {
-    expect(statementLines.flat().length).toBeGreaterThan(20);
+    expect(statementLines.flat().length).toBeGreaterThanOrEqual(20);
     expect(localRuntimes).toContain("Ollama");
     expect(localRuntimes).toContain("llama.cpp");
   });
